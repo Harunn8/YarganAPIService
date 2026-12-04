@@ -1,7 +1,9 @@
-﻿namespace DeviceApplication.Models
+﻿using DeviceApplication.Models.Base;
+
+namespace DeviceApplication.Models
 {
-    public class UpdateSNMPDeviceModel : AddSNMPDeviceModel
+    public class UpdateSNMPDeviceModel : UpdateBaseDeviceModel
     {
-        public Guid Id {  get; set; }
+        public List<SNMPCommunicationData> CommunicationData { get; set; }
     }
 }

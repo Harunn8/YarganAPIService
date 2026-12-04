@@ -1,7 +1,9 @@
-﻿namespace DeviceApplication.Models
+﻿using DeviceApplication.Models.Base;
+
+namespace DeviceApplication.Models
 {
-    public class UpdateTCPModel : AddTCPDeviceModel
+    public class UpdateTCPModel : UpdateBaseDeviceModel
     {
-        public Guid Id { get; set; }
+        public List<TCPCommunicationData> CommunicationData { get; set; }
     }
 }

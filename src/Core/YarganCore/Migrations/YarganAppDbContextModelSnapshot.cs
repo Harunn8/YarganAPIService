@@ -79,6 +79,38 @@ namespace YarganCore.Migrations
                     b.ToTable("Alarms");
                 });
 
+            modelBuilder.Entity("YarganCore.Entities.AutoTleInformations", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<string[]>("NoradIds")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ReRequestTime")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AutoTleInformations");
+                });
+
             modelBuilder.Entity("YarganCore.Entities.CronPolicies", b =>
                 {
                     b.Property<Guid>("Id")
@@ -121,6 +153,37 @@ namespace YarganCore.Migrations
                     b.HasIndex("PolicyScriptId");
 
                     b.ToTable("CronPolicies");
+                });
+
+            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DataId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DataType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataInUses");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
@@ -212,7 +275,7 @@ namespace YarganCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.PrimitiveCollection<List<Guid?>>("DeviceId")
+                    b.PrimitiveCollection<List<Guid>>("DeviceId")
                         .IsRequired()
                         .HasColumnType("uuid[]");
 

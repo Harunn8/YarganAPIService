@@ -1,20 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using DeviceApplication.Models.Base;
 
 namespace DeviceApplication.Models
 {
-    public class AddTCPDeviceModel
+    public class AddTCPDeviceModel : AddBaseDeviceModel
     {
-        public string Name { get; set; }
-        public Guid PagId { get; set; }
-        public List<TcpCommunicationModel> Queries {  get; set; }
-        public string? Version { get; set; }
-        public string? VersionNote { get; set; }
+        public List<TCPCommunicationData> TCPCommunicationData {  get; set; }
     }
 
-    public class TcpCommunicationModel : BaseQueryModel
+    public class TCPCommunicationData : BaseQueryModel
     {
-        public string Format { get; set; }
+        public string EncodingType { get; set; }
+        public string FormatType { get; set; }
+        public bool IsCarriageReturn { get; set; }
+        public bool IsLineFeed {  get; set; }
     }
 }

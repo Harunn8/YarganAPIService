@@ -19,5 +19,7 @@ namespace YarganCore.Repositories
         public async Task<List<PagDevices>> GetPagDevicesByDeviceId(Guid deviceId) => await _dbContext.Set<PagDevices>().Where(x => x.DeviceId == deviceId).Include(x => x.Device).Include(x => x.Pag).ToListAsync();
 
         public async Task<List<PagDevices>> GetPagDevicesByPagId(Guid pagId) => await _dbContext.Set<PagDevices>().Where(x => x.PagId == pagId).Include(x => x.Device).Include(x => x.Pag).ToListAsync();
+
+        public async Task<List<PagDevices>> GetActivePagDevices() => await _dbContext.Set<PagDevices>().Where(x => !x.InMaintenance && !x.IsDeleted).Include(x => x.Device).ToListAsync();
     }
 }

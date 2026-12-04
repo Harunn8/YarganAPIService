@@ -1,20 +1,20 @@
 ﻿using DeviceApplication.Models;
 using DeviceApplication.Responses;
+using DeviceApplication.Responses.Base;
 
 namespace DeviceApplication.Services.Base
 {
     public interface IDeviceService
     {
-        Task<List<DeviceResponse>> GetAllDevice();
-        Task<DeviceResponse> GetDeviceById(Guid id);
-        Task<List<DeviceResponse>> GetSNMPDevices();
-        Task<List<DeviceResponse>> GetTCPDevices();
-        Task<List<DeviceResponse>> GetDevicesByPagId(Guid pagId);
-        Task<DeviceResponse> AddSNMPDevice(AddSNMPDeviceModel addSnmpModel);
-        Task<DeviceResponse> AddTCPDevice(AddTCPDeviceModel addTcpModel);
-        Task<DeviceResponse> UpdateDevice(UpdateDeviceModel updateModel); // SNMP ve TCP modelleri sonradan eklenecektir.
+        Task<IReadOnlyList<BaseDeviceResponse>> GetAllDevice();
+        Task<BaseDeviceResponse> GetDeviceById(Guid id);
+        Task<IReadOnlyList<SNMPDeviceResponse>> GetSNMPDevices();
+        Task<IReadOnlyList<TCPDeviceResponse>> GetTCPDevices();
+        Task<IReadOnlyList<BaseDeviceResponse>> GetDevicesByPagId(Guid pagId);
+        Task<SNMPDeviceResponse> AddSNMPDevice(AddSNMPDeviceModel addSnmpModel);
+        Task<TCPDeviceResponse> AddTCPDevice(AddTCPDeviceModel addTcpModel);
         Task<bool> DeleteDevice(Guid id);
-        Task<DeviceResponse> UpdateSNMPDevice(UpdateSNMPDeviceModel updateSnmpDeviceModel);
-        Task<DeviceResponse> UpdateTCPDevice(UpdateTCPModel updateTcpDeviceModel);
+        Task<SNMPDeviceResponse> UpdateSNMPDevice(UpdateSNMPDeviceModel updateSnmpDeviceModel);
+        Task<TCPDeviceResponse> UpdateTCPDevice(UpdateTCPModel updateTcpDeviceModel);
     }
 }

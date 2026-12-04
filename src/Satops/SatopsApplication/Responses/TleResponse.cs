@@ -12,5 +12,7 @@ namespace SatopsApplication.Responses
         public double MinElevation { get; set; }
         public List<TleData> TleData { get; set; }
         public int SetupInterval { get; set; }
+        public DateTime StartAt { get; set; }
+        public DateTime EndAt { get; set; }
     }
 }

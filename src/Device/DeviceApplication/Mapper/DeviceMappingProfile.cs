@@ -2,6 +2,8 @@
 using DeviceApplication.Models;
 using DeviceApplication.Responses;
 using YarganCore.Entities;
+using Newtonsoft.Json;
+using DeviceApplication.Responses.Base;
 
 namespace DeviceApplication.Mapper
 {
@@ -9,9 +11,25 @@ namespace DeviceApplication.Mapper
     {
         public DeviceMappingProfile()
         {
-            CreateMap<Devices, AddDeviceModel>().ReverseMap();
-            CreateMap<Devices, UpdateDeviceModel>().ReverseMap();
-            CreateMap<Devices, DeviceResponse>().ReverseMap();
+            CreateMap<Devices, AddSNMPDeviceModel>().ReverseMap()
+                .ForMember(dest => dest.CommunicationData, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.CommunicationData)));
+
+            CreateMap<Devices, AddTCPDeviceModel>().ReverseMap()
+                .ForMember(dest => dest.CommunicationData, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.CommunicationData)));
+
+            CreateMap<Devices, UpdateSNMPDeviceModel>().ReverseMap()
+                .ForMember(dest => dest.CommunicationData, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.CommunicationData)));
+
+            CreateMap<Devices, UpdateTCPModel>().ReverseMap()
+                .ForMember(dest => dest.CommunicationData, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.CommunicationData)));
+
+            CreateMap<Devices, SNMPDeviceResponse>()
+                .ForMember(dest => dest.CommunicationData, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<List<SNMPCommunicationData>>(src.CommunicationData)));
+
+            CreateMap<Devices, TCPDeviceResponse>()
+                .ForMember(dest => dest.CommunicationData, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<List<TCPCommunicationData>>(src.CommunicationData)));
+
+            CreateMap<Devices, BaseDeviceResponse>().ReverseMap();
 
             CreateMap<Pags, AddPagModel>().ReverseMap();
             CreateMap<Pags, UpdatePagModel>().ReverseMap();

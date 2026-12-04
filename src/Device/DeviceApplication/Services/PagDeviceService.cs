@@ -32,20 +32,7 @@ namespace DeviceApplication.Services
 
             var response = await _repository.AddAsync(entity);
 
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} created",
-                MethodName = nameof(AddPagDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Add
-            };
-
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
+            await WriteUserLog(nameof(AddPagDevice), $"{response.Name} was add", LogType.Add);
 
             var pagDeviceResponse = await _repository.GetPagDeviceById(response.Id);
 
@@ -60,33 +47,20 @@ namespace DeviceApplication.Services
 
             _mqtt.PublishMessageAsync("DCM/DeleteDevice", $"{JsonConvert.SerializeObject(_mapper.Map<PagDeviceResponse>(pagDevice))}");
 
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{pagDevice.Name} deleted",
-                MethodName = nameof(DeletePagDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Delete
-            };
-
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
+           await WriteUserLog(nameof(DeletePagDevice), $"{pagDevice.Name} was deleted", LogType.Delete);
 
             return response ? true : false;
         }
 
         // DCM ilk ayağa kalktığında bu endpoint'i kullanacaktır.
-        public async Task<List<PagDeviceResponse>> GetActivePagDevices()
+        public async Task<IReadOnlyList<PagDeviceResponse>> GetActivePagDevices()
         {
             var pagDevices = (await _repository.GetQueryable(x => x.Id != Guid.Empty && !x.InMaintenance && !x.IsDeleted)).ToList();
 
             return _mapper.Map<List<PagDeviceResponse>>(pagDevices);
         }
 
-        public async Task<List<PagDeviceResponse>> GetAllPagDevice()
+        public async Task<IReadOnlyList<PagDeviceResponse>> GetAllPagDevice()
         {
             return _mapper.Map<List<PagDeviceResponse>>(await _repository.GetAllAsync());
         }
@@ -101,12 +75,12 @@ namespace DeviceApplication.Services
             return _mapper.Map<PagDeviceResponse>((await _repository.GetQueryable(x => x.Name == name)).FirstOrDefault());
         }
 
-        public async Task<List<PagDeviceResponse>> GetPagDevicesByDeviceId(Guid deviceId)
+        public async Task<IReadOnlyList<PagDeviceResponse>> GetPagDevicesByDeviceId(Guid deviceId)
         {
             return _mapper.Map<List<PagDeviceResponse>>(await _repository.GetPagDevicesByDeviceId(deviceId));
         }
 
-        public async Task<List<PagDeviceResponse>> GetPagDevicesByPagId(Guid pagId)
+        public async Task<IReadOnlyList<PagDeviceResponse>> GetPagDevicesByPagId(Guid pagId)
         {
             return _mapper.Map<List<PagDeviceResponse>>(await _repository.GetPagDevicesByPagId(pagId));
         }
@@ -181,6 +155,20 @@ namespace DeviceApplication.Services
             #endregion
 
             return response;
+        }
+
+        private async Task WriteUserLog(string methodName, string description, LogType logType)
+        {
+            var logModel = new UserLogs
+            {
+                AppName = nameof(PagDeviceService),
+                MethodName = methodName,
+                Description = description,
+                LogType = logType,
+                TimeStamp = DateTime.Now,
+            };
+
+            await _userLog.SetEventLog(logModel);
         }
     }
 }

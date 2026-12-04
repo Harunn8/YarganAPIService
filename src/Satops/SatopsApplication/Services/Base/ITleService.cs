@@ -10,5 +10,6 @@ namespace SatopsApplication.Services.Base
         public Task<List<SatellitePassResponseFromTle>> AddTle(AddTleModel addModel);
         public Task<bool> DeleteTle();
         public Task<List<ActiveTleResponses>> GetActiveTle(string satelliteName);
+        public Task<TleResponse> UpdateTle(UpdateTleModel updateModel);
     }
 }

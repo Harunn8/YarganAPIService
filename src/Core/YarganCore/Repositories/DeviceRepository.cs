@@ -22,5 +22,7 @@ namespace YarganCore.Repositories
         public async Task<List<Devices>> GetUDPDevices() => await _dbContext.Set<Devices>().Where(x => x.CommunicationType == CommunicationType.UDP).AsNoTracking().ToListAsync();
 
         public async Task<List<Devices>> GetPingDevices() => await _dbContext.Set<Devices>().Where(x => x.CommunicationType == CommunicationType.Ping).AsNoTracking().ToListAsync();
+
+        public async Task<List<Devices>> GetDevicesByPagId(Guid pagId) => await _dbContext.Set<Devices>().Where(x => x.PagId == pagId).AsNoTracking().ToListAsync();
     }
 }

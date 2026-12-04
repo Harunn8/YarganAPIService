@@ -5,9 +5,9 @@ namespace DeviceApplication.Services.Base
 {
     public interface IPagDeviceService
     {
-        Task<List<PagDeviceResponse>> GetAllPagDevice();
-        Task<List<PagDeviceResponse>> GetPagDevicesByDeviceId(Guid deviceId);
-        Task<List<PagDeviceResponse>> GetPagDevicesByPagId(Guid pagId);
+        Task<IReadOnlyList<PagDeviceResponse>> GetAllPagDevice(); // DCM tarafından kullanılır.
+        Task<IReadOnlyList<PagDeviceResponse>> GetPagDevicesByDeviceId(Guid deviceId);
+        Task<IReadOnlyList<PagDeviceResponse>> GetPagDevicesByPagId(Guid pagId);
         Task<PagDeviceResponse> GetPagDeviceById(Guid id);
         Task<PagDeviceResponse> GetPagDeviceByName(string name);
         Task<PagDeviceResponse> AddPagDevice(AddPagDeviceModel addModel);
@@ -15,6 +15,6 @@ namespace DeviceApplication.Services.Base
         Task<bool> DeletePagDevice(Guid id);
         Task<bool> StartOrStopCommunication(Guid id, bool isStart);
         Task<bool> StartOrStopMultiDevice(List<Guid> pagDeviceIds, bool isStart);
-        Task<List<PagDeviceResponse>> GetActivePagDevices();
+        Task<IReadOnlyList<PagDeviceResponse>> GetActivePagDevices();
     }
 }

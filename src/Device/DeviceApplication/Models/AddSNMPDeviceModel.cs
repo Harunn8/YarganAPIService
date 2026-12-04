@@ -1,23 +1,21 @@
-﻿namespace DeviceApplication.Models
+﻿using DeviceApplication.Models.Base;
+
+namespace DeviceApplication.Models
 {
-    public class AddSNMPDeviceModel
+    public class AddSNMPDeviceModel : AddBaseDeviceModel
     {
-        public string Name { get; set; }
-        public Guid PagId { get; set; }
-        public SNMPVersion SNMPVersion { get; set; }
-        public string ReadCommunity { get; set; }
-        public string? WriteCommunity { get; set; }
-        public string? VersionNote { get; set; }
-        public string? Version {  get; set; }
-        public List<SnmpCommunicationData> Queries { get; set; }
+        List<SNMPCommunicationData> SNMPCommunicationData { get; set; }
     }
 
-    public class SnmpCommunicationData
+    public class SNMPCommunicationData
     {
-        public string Oid { get; set; }
-        public string ParameterName { get; set; }
-        public Guid ParameterId { get; set; } = Guid.NewGuid();
+        public SNMPVersion SNMPVersion { get; set; }
+        public string ReadCommunity { get; set; }
+        public string WriteCommunity { get; set; }
+        public List<SNMPQueryModel> Queries { get; set; }
     }
+
+    public class SNMPQueryModel : BaseQueryModel { }
 
     public enum SNMPVersion
     {

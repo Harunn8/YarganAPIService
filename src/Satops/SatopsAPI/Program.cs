@@ -2,6 +2,8 @@ using EventBusBrokers.Services;
 using EventBusBrokers.Services.Base;
 using EventBusBrokers.Settings;
 using Helpers.Extensions;
+using Helpers.UserLogService.Service;
+using Helpers.UserLogService.Service.Base;
 using Microsoft.EntityFrameworkCore;
 using MQTTnet;
 using SatopsApplication.HttpClients.Clients;
@@ -12,6 +14,7 @@ using SatopsApplication.Services;
 using SatopsApplication.Services.Base;
 using Scalar.AspNetCore;
 using Serilog;
+using SharpCompress.Compressors.ZStandard.Unsafe;
 using YarganCore.AppDbContext;
 using YarganCore.Repositories;
 
@@ -20,6 +23,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.Configure<HttpClientSettings>(builder.Configuration.GetSection("HttpClientEndPoints"));
+
+builder.Services.Configure<AutoTleHttpClientSettings>(builder.Configuration.GetSection("AutoTleEndPoints"));
+
+builder.Services.AddHttpClient();
 
 builder.Services.AddHttpClient();
 
@@ -67,9 +74,22 @@ builder.Services.AddScoped<ITleService, TleService>();
 
 builder.Services.AddScoped<IRuleApiHttpClients, RuleApiHttpClients>();
 
+builder.Services.AddScoped<IAutoTleHttpClients, AutoTleUpdateClients>();
+
 builder.Services.AddScoped<ISatellitePassService, SatellitePassService>();
 
+builder.Services.AddScoped<AutoTleRepository>();
+
+builder.Services.AddScoped<IAutoTleService, AutoTleService>();
+
+builder.Services.AddSingleton<AutoTLECheckerService>();
+
+builder.Services.AddHostedService(sp => sp.GetRequiredService<AutoTLECheckerService>());
+
+builder.Services.AddSingleton<AutoTLECheckerListenerService>();
+
 builder.Services.AddHostedService<SatopsJobs>();
+
 
 Log.Information("Satops API started");
 
@@ -84,6 +104,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.Services.GetRequiredService<AutoTLECheckerListenerService>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

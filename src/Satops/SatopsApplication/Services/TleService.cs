@@ -7,6 +7,7 @@ using SGPdotNET.Observation;
 using SGPdotNET.CoordinateSystem;
 using SGPdotNET.Util;
 using SatopsApplication.HttpClients.Clients.Base;
+using YarganCore.Entities;
 
 namespace SatopsApplication.Services
 {
@@ -121,6 +122,24 @@ namespace SatopsApplication.Services
             var response = await _ruleApiClient.GetActiveTleResponse(satelliteName);
 
             return response;
+        }
+
+        public async Task<TleResponse> UpdateTle(UpdateTleModel updateModel)
+        {
+            try 
+            {
+                var existingTle = await _repository.GetAsync(x => x.Id == updateModel.Id);
+
+                if (existingTle is null) return null;
+
+                _mapper.Map(existingTle, updateModel);
+
+                await _repository.UpdateAsync(existingTle);
+
+                return _mapper.Map<TleResponse>(existingTle);
+            }
+
+            catch(Exception ex) { return null; }   
         }
     }
 }

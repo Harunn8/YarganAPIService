@@ -65,14 +65,6 @@ namespace DeviceAPI.Controllers
         }
 
         [HttpPut]
-        public async Task<ActionResult<ApiResponse>> UpdateDevice(UpdateDeviceModel updateDeviceModel)
-        {
-            var response = await _service.UpdateDevice(updateDeviceModel);
-
-            return response != null ? new ApiResponse(System.Net.HttpStatusCode.BadRequest, null, "Device could not update") : new ApiResponse(System.Net.HttpStatusCode.OK, response);
-        }
-
-        [HttpPut]
         public async Task<ActionResult<ApiResponse>> UpdateSNMPDevice(UpdateSNMPDeviceModel updateSnmpDeviceModel)
         {
             var response = await _service.UpdateSNMPDevice(updateSnmpDeviceModel);

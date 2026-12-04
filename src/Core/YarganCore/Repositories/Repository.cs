@@ -65,6 +65,17 @@ namespace YarganCore.Repositories
             return response;
         }
 
+        public async Task<T> GetAsync(Expression<Func<T, bool>> filter, bool disableTracking = false)
+        {
+            IQueryable<T> query = _dbContext.Set<T>();
+
+            if(disableTracking) query = query.AsNoTracking();
+
+            var response = await query.Where(filter).FirstOrDefaultAsync();
+
+            return response;
+        }
+
         public async Task<T> GetById(Guid id)
         {
             var response = await _dbContext.Set<T>().Where(x => x.Id == id).AsNoTracking().FirstOrDefaultAsync();

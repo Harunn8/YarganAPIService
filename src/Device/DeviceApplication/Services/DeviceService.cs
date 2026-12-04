@@ -1,10 +1,11 @@
 ﻿using AutoMapper;
 using DeviceApplication.Models;
+using DeviceApplication.Models.Base;
 using DeviceApplication.Responses;
+using DeviceApplication.Responses.Base;
 using DeviceApplication.Services.Base;
 using Helpers.UserLogService.Model;
 using Helpers.UserLogService.Service.Base;
-using Newtonsoft.Json;
 using YarganCore.Entities;
 using YarganCore.Repositories;
 
@@ -23,201 +24,88 @@ namespace DeviceApplication.Services
             _userLog = userLog;
         }
 
-        public async Task<DeviceResponse> AddSNMPDevice(AddSNMPDeviceModel addSnmpModel)
+        #region GETs
+        public async Task<IReadOnlyList<BaseDeviceResponse>> GetAllDevice() => _mapper.Map<IReadOnlyList<BaseDeviceResponse>>(await _repository.GetAllAsync());
+
+        public async Task<BaseDeviceResponse> GetDeviceById(Guid id) => _mapper.Map<BaseDeviceResponse>(await _repository.GetById(id));
+
+        public async Task<IReadOnlyList<BaseDeviceResponse>> GetDevicesByPagId(Guid pagId) => _mapper.Map<IReadOnlyList<BaseDeviceResponse>>(await _repository.GetDevicesByPagId(pagId));
+
+        public async Task<IReadOnlyList<SNMPDeviceResponse>> GetSNMPDevices() => _mapper.Map<IReadOnlyList<SNMPDeviceResponse>>(await _repository.GetSNMPDevices());
+
+        public async Task<IReadOnlyList<TCPDeviceResponse>> GetTCPDevices() => _mapper.Map<IReadOnlyList<TCPDeviceResponse>>(await _repository.GetTCPDevices());
+
+        #endregion
+
+        #region ADDs
+
+        public async Task<SNMPDeviceResponse> AddSNMPDevice(AddSNMPDeviceModel addSnmpModel) => await AddDeviceAsync<AddSNMPDeviceModel, SNMPDeviceResponse>(addSnmpModel);
+        public async Task<TCPDeviceResponse> AddTCPDevice(AddTCPDeviceModel addTcpModel) => await AddDeviceAsync<AddTCPDeviceModel, TCPDeviceResponse>(addTcpModel);
+
+        private async Task<TResponse> AddDeviceAsync<TEntity, TResponse>(TEntity addDeviceModel) where TEntity : AddBaseDeviceModel where TResponse : BaseDeviceResponse
         {
-            Devices entity = new Devices
-            {
-                Name = addSnmpModel.Name,
-                PagId = addSnmpModel.PagId,
-                CommunicationData = JsonConvert.SerializeObject(addSnmpModel),
-                CommunicationType = CommunicationType.SNMP,
-                Version = addSnmpModel.Version,
-                VersionNote = addSnmpModel.VersionNote,
-            };
+            var entity = _mapper.Map<Devices>(addDeviceModel);
 
-            var response = await _repository.AddAsync(entity);
+            await _repository.AddAsync(entity);
 
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} created",
-                MethodName = nameof(AddSNMPDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Add
-            };
+            var response = _mapper.Map<TResponse>(entity);
 
-            await _userLog.SetEventLog(logModel);
+            await WriteUserLog(nameof(AddDeviceAsync), $"{response.Name} was add", LogType.Add);
 
-            #endregion
-
-            var responseWithRelation = await _repository.GetDeviceWithRelationById(response.Id);
-
-            return _mapper.Map<DeviceResponse>(responseWithRelation);
+            return response;
         }
 
-        public async Task<DeviceResponse> AddTCPDevice(AddTCPDeviceModel addTcpModel)
+        #endregion
+
+        #region UPDATEs
+
+        public async Task<SNMPDeviceResponse> UpdateSNMPDevice(UpdateSNMPDeviceModel updateSnmpDeviceModel) => await UpdateDeviceAsync<UpdateSNMPDeviceModel, SNMPDeviceResponse>(updateSnmpDeviceModel);
+
+        public async Task<TCPDeviceResponse> UpdateTCPDevice(UpdateTCPModel updateTcpDeviceModel) => await UpdateDeviceAsync<UpdateTCPModel, TCPDeviceResponse>(updateTcpDeviceModel);
+
+        private async Task<TResponse> UpdateDeviceAsync<TEntity, TResponse>(TEntity updateModel) where TEntity : UpdateBaseDeviceModel where TResponse : BaseDeviceResponse
         {
-            Devices entity = new Devices
-            {
-                Name = addTcpModel.Name,
-                PagId = addTcpModel.PagId,
-                CommunicationData = JsonConvert.SerializeObject(addTcpModel.Queries),
-                CommunicationType = CommunicationType.TCP,
-                Version = addTcpModel.Version,
-                VersionNote = addTcpModel.VersionNote
-            };
+            var entity = _mapper.Map<Devices>(updateModel);
 
-            var response = await _repository.AddAsync(entity);
+            var response = await _repository.UpdateAsync(entity);
 
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} created",
-                MethodName = nameof(AddTCPDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Add
-            };
+            await WriteUserLog(nameof(UpdateDeviceAsync), $"{response.Name} was updated", LogType.Update);
 
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
-
-            return _mapper.Map<DeviceResponse>(response);
+            return _mapper.Map<TResponse>(response);
         }
 
+        #endregion
+
+        #region DELETE
         public async Task<bool> DeleteDevice(Guid id)
         {
             var device = await GetDeviceById(id);
 
             var response = await _repository.Delete(id);
 
-            #region Userlog
+            await WriteUserLog(nameof(DeleteDevice), $"{device.Name} was deleted", LogType.Delete);
+
+            return response;
+        }
+
+        #endregion
+
+        #region LOGGER
+
+        private async Task WriteUserLog(string methodName, string description, LogType logType)
+        {
             var logModel = new UserLogs
             {
-                Description = $"{device.Name} created",
-                MethodName = nameof(DeleteDevice),
                 AppName = nameof(DeviceService),
+                MethodName = methodName,
+                Description = description,
                 TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Delete
+                LogType = logType
             };
 
             await _userLog.SetEventLog(logModel);
-
-            #endregion
-
-            return response ? true : false;
         }
 
-        public async Task<List<DeviceResponse>> GetAllDevice()
-        {
-            var response = await _repository.GetAllAsync();
-
-            return _mapper.Map<List<DeviceResponse>>(response);
-        }
-
-        public async Task<DeviceResponse> GetDeviceById(Guid id)
-        {
-            var response = await _repository.GetById(id);
-
-            return _mapper.Map<DeviceResponse>(response);
-        }
-
-        public async Task<List<DeviceResponse>> GetDevicesByPagId(Guid pagId)
-        {
-            var response = (await _repository.GetQueryable(x => x.PagId == pagId)).ToList();
-
-            return _mapper.Map<List<DeviceResponse>>(response);
-        }
-
-        public async Task<List<DeviceResponse>> GetSNMPDevices()
-        {
-            var response = await _repository.GetSNMPDevices();
-
-            return _mapper.Map<List<DeviceResponse>>(response);
-        }
-
-        public async Task<List<DeviceResponse>> GetTCPDevices()
-        {
-            var response = await _repository.GetTCPDevices();
-
-            return _mapper.Map<List<DeviceResponse>>(response);
-        }
-
-        public async Task<DeviceResponse> UpdateDevice(UpdateDeviceModel updateModel)
-        {
-            var entity = _mapper.Map<Devices>(updateModel);
-
-            var response = await _repository.UpdateAsync(entity);
-
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} created",
-                MethodName = nameof(UpdateDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Update
-            };
-
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
-
-            return _mapper.Map<DeviceResponse>(response);
-        }
-
-        public async Task<DeviceResponse> UpdateSNMPDevice(UpdateSNMPDeviceModel updateSnmpDeviceModel)
-        {
-            var entity = _mapper.Map<Devices>(updateSnmpDeviceModel);
-
-            var response = await _repository.UpdateAsync(entity);
-
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} created",
-                MethodName = nameof(UpdateSNMPDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Update
-            };
-
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
-
-            return _mapper.Map<DeviceResponse>(response);
-        }
-
-        public async Task<DeviceResponse> UpdateTCPDevice(UpdateTCPModel updateTcpDeviceModel)
-        {
-            var entity = _mapper.Map<Devices>(updateTcpDeviceModel);
-
-            var response = await _repository.UpdateAsync(entity);
-
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} created",
-                MethodName = nameof(UpdateTCPDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = "Administrator",
-                LogType = LogType.Update
-            };
-
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
-
-            return _mapper.Map<DeviceResponse>(response);
-        }
+        #endregion
     }
 }
