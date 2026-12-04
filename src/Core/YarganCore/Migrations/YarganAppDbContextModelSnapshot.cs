@@ -412,6 +412,46 @@ namespace YarganCore.Migrations
                     b.ToTable("Tle");
                 });
 
+            modelBuilder.Entity("YarganCore.Entities.Users", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Surname")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("YarganCore.Entities.CronPolicies", b =>
                 {
                     b.HasOne("YarganCore.Entities.Scripts", "PolicyScript")
@@ -421,6 +461,13 @@ namespace YarganCore.Migrations
                         .IsRequired();
 
                     b.Navigation("PolicyScript");
+                });
+
+            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
+                {
+                    b.HasOne("YarganCore.Entities.Devices", null)
+                        .WithMany("DataInUses")
+                        .HasForeignKey("DevicesId");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
@@ -484,6 +531,11 @@ namespace YarganCore.Migrations
                         });
 
                     b.Navigation("TleData");
+                });
+
+            modelBuilder.Entity("YarganCore.Entities.Devices", b =>
+                {
+                    b.Navigation("DataInUses");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Pags", b =>

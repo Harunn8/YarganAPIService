@@ -4,6 +4,7 @@ using DeviceApplication.Models.Base;
 using DeviceApplication.Responses;
 using DeviceApplication.Responses.Base;
 using DeviceApplication.Services.Base;
+using Helpers.TokenInformation;
 using Helpers.UserLogService.Model;
 using Helpers.UserLogService.Service.Base;
 using YarganCore.Entities;
@@ -16,12 +17,14 @@ namespace DeviceApplication.Services
         private readonly DeviceRepository _repository;
         private readonly IMapper _mapper;
         private readonly IUserLogService _userLog;
+        private readonly ITokenInformationService _tokenInformation;
 
-        public DeviceService(DeviceRepository repository, IMapper mapper, IUserLogService userLog)
+        public DeviceService(DeviceRepository repository, IMapper mapper, IUserLogService userLog, ITokenInformationService tokenInformation)
         {
             _repository = repository;
             _mapper = mapper;
             _userLog = userLog;
+            _tokenInformation = tokenInformation;
         }
 
         #region GETs
