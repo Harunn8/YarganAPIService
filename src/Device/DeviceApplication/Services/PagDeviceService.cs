@@ -45,39 +45,34 @@ namespace DeviceApplication.Services
         public async Task<bool> DeletePagDevice(Guid id)
         {
             var pagDevice = await _repository.GetById(id);
-            
+
             var response = await _repository.Delete(id);
 
             _mqtt.PublishMessageAsync("DCM/DeleteDevice", $"{JsonConvert.SerializeObject(_mapper.Map<PagDeviceResponse>(pagDevice))}");
 
-           await WriteUserLog(nameof(DeletePagDevice), $"{pagDevice.Name} was deleted", LogType.Delete);
+            await WriteUserLog(nameof(DeletePagDevice), $"{pagDevice.Name} was deleted", LogType.Delete);
 
             return response ? true : false;
         }
 
         // DCM ilk ayağa kalktığında bu endpoint'i kullanacaktır.
         public async Task<IReadOnlyList<PagDeviceResponse>> GetActivePagDevices()
-        {
-            var pagDevices = (await _repository.GetQueryable(x => x.Id != Guid.Empty && !x.InMaintenance && !x.IsDeleted)).ToList();
+            => _mapper.Map<IReadOnlyList<PagDeviceResponse>>(await _repository.GetQueryable(x => x.Id != Guid.Empty && !x.InMaintenance && !x.IsDeleted)).ToList();
 
-        public async Task<List<PagDeviceResponse>> GetAllPagDevice() => _mapper.Map<List<PagDeviceResponse>>(await _repository.GetAllAsync());
+        public async Task<List<PagDeviceResponse>> GetAllPagDevice()
+            => _mapper.Map<List<PagDeviceResponse>>(await _repository.GetAllAsync());
 
-        public async Task<IReadOnlyList<PagDeviceResponse>> GetAllPagDevice()
-        {
-            return _mapper.Map<List<PagDeviceResponse>>(await _repository.GetAllAsync());
-        }
+        public async Task<PagDeviceResponse> GetPagDeviceById(Guid id)
+            => _mapper.Map<PagDeviceResponse>(await _repository.GetById(id));
 
-        public async Task<PagDeviceResponse> GetPagDeviceByName(string name) => _mapper.Map<PagDeviceResponse>((await _repository.GetQueryable(x => x.Name == name)).FirstOrDefault());
+        public async Task<PagDeviceResponse> GetPagDeviceByName(string name)
+            => _mapper.Map<PagDeviceResponse>((await _repository.GetQueryable(x => x.Name == name)).FirstOrDefault());
 
         public async Task<IReadOnlyList<PagDeviceResponse>> GetPagDevicesByDeviceId(Guid deviceId)
-        {
-            return _mapper.Map<List<PagDeviceResponse>>(await _repository.GetPagDevicesByDeviceId(deviceId));
-        }
+            => _mapper.Map<List<PagDeviceResponse>>(await _repository.GetPagDevicesByDeviceId(deviceId));
 
         public async Task<IReadOnlyList<PagDeviceResponse>> GetPagDevicesByPagId(Guid pagId)
-        {
-            return _mapper.Map<List<PagDeviceResponse>>(await _repository.GetPagDevicesByPagId(pagId));
-        }
+            => _mapper.Map<List<PagDeviceResponse>>(await _repository.GetPagDevicesByPagId(pagId));
 
         public async Task<bool> StartOrStopCommunication(Guid id, bool isStart)
         {
@@ -99,20 +94,7 @@ namespace DeviceApplication.Services
 
                 var status = isStart ? "Started" : "Stopped";
 
-                #region Userlog
-                var logModel = new UserLogs
-                {
-                    Description = $"{pagDevice.Name} communication {status}",
-                    MethodName = nameof(StartOrStopCommunication),
-                    AppName = nameof(DeviceService),
-                    TimeStamp = DateTime.Now,
-                    UserName = _tokenInformation.GetUserName(),
-                    LogType = LogType.StartOrStopCommunication
-                };
-
-                await _userLog.SetEventLog(logModel);
-
-                #endregion
+                await WriteUserLog(nameof(StartOrStopCommunication), $"{pagDevice.Name} communication {status}", LogType.StartOrStopCommunication);
 
                 return true;
             }
@@ -133,22 +115,14 @@ namespace DeviceApplication.Services
 
             var response = _mapper.Map<PagDeviceResponse>(await _repository.UpdateAsync(entity));
 
-            #region Userlog
-            var logModel = new UserLogs
-            {
-                Description = $"{response.Name} updated",
-                MethodName = nameof(UpdatePagDevice),
-                AppName = nameof(DeviceService),
-                TimeStamp = DateTime.Now,
-                UserName = _tokenInformation.GetUserName(),
-                LogType = LogType.Update
-            };
-
-            await _userLog.SetEventLog(logModel);
-
-            #endregion
+            await WriteUserLog(nameof(UpdatePagDevice), $"{response.Name} device was update", LogType.Update);
 
             return response;
+        }
+
+        Task<IReadOnlyList<PagDeviceResponse>> IPagDeviceService.GetAllPagDevice()
+        {
+            throw new NotImplementedException();
         }
 
         private async Task WriteUserLog(string methodName, string description, LogType logType)
@@ -160,6 +134,7 @@ namespace DeviceApplication.Services
                 Description = description,
                 LogType = logType,
                 TimeStamp = DateTime.Now,
+                UserName = _tokenInformation.GetUserName()
             };
 
             await _userLog.SetEventLog(logModel);

@@ -4,25 +4,25 @@ using DeviceApplication.Services.Base;
 using EventBusBrokers.Services;
 using EventBusBrokers.Services.Base;
 using EventBusBrokers.Settings;
+using Helpers.Caching.Services;
+using Helpers.Caching.Services.Base;
+using Helpers.Caching.Settings;
 using Helpers.Extensions;
 using Helpers.Middlewares;
 using Helpers.TokenInformation;
 using Helpers.UserLogService.Service;
 using Helpers.UserLogService.Service.Base;
-using Microsoft.AspNetCore.Authentication.JwtBearer; // EKLENDİ
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens; // EKLENDİ
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MongoDB.Driver;
 using MQTTnet;
 using Scalar.AspNetCore;
 using Serilog;
-using System.Reflection.Metadata;
-using System.Text; // EKLENDİ
+using System.Text;
 using System.Text.Json.Serialization;
 using YarganCore.AppDbContext;
-using YarganCore.Entities;
 using YarganCore.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -61,6 +61,11 @@ builder.Services.AddAutoMapper(opt =>
     opt.AddProfile<DeviceMappingProfile>();
 });
 
+#region Redis
+builder.Services.Configure<RedisSettings>(builder.Configuration.GetSection("Redis"));
+builder.Services.AddSingleton<IRedisService, RedisService>();
+#endregion
+
 #region DI
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<DeviceRepository>();
@@ -72,7 +77,7 @@ builder.Services.AddScoped<IPagDeviceService, PagDeviceService>();
 builder.Services.AddScoped<IPagService, PagService>();
 builder.Services.AddHealthChecks();
 builder.Services.AddServiceHealthMonitoring(builder.Configuration);
-builder.Services.AddScoped<ITokenInformationService, TokenInformationService>();
+builder.Services.AddSingleton<ITokenInformationService, TokenInformationService>();
 Log.Information("Device API started");
 #endregion
 
@@ -146,6 +151,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseMiddleware<AuthorizeMiddleware>();
+
+app.UseMiddleware<IdempotencyMiddleware>();
 
 app.MapControllers();
 
