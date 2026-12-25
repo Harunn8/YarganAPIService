@@ -6,6 +6,7 @@ using SatopsApplication.Services.Base;
 using SGPdotNET.CoordinateSystem;
 using SGPdotNET.Observation;
 using SGPdotNET.Util;
+using System.Diagnostics;
 using System.Globalization;
 using YarganCore.Entities;
 using YarganCore.Repositories;
@@ -29,11 +30,17 @@ namespace SatopsApplication.Services
         // Girilen bilgilerin ardından response olarak geçişleri dönecektir.
         public async Task<List<SatellitePassResponseFromTle>> AddTle(AddTleModel addModel)
         {
+            Stopwatch st = new();
+
+            st.Start();
+
             var alreadyTle = await GetTle();
 
             if (alreadyTle != null) await DeleteTle();
 
             var entity = _mapper.Map<YarganCore.Entities.Tle>(addModel);
+
+            if (addModel.TleData.Count is 0) return null;
 
             var tleActivity = await CheckTleActivity(addModel.TleData);
 
@@ -43,20 +50,38 @@ namespace SatopsApplication.Services
 
             var passes = await GetActivePasses(response);
 
+            st.Stop();
+
+            Console.WriteLine($"Add result seconds {st.Elapsed}");
+
             return passes;
         }
 
         public async Task<List<SatellitePassResponseFromTle>> GetSchedules()
         {
+            Stopwatch st = new();
+
+            st.Start();
+
             var tleData = await _repository.GetTleByDefault();
 
             if (tleData is null) return null;
 
-            return await GetActivePasses(tleData);
+            var response =  await GetActivePasses(tleData);
+
+            st.Stop();
+
+            Console.WriteLine($"GetSchedules elapsed {st.Elapsed}");
+
+            return response;
         }
 
         private async Task<List<SatellitePassResponseFromTle>> GetActivePasses(YarganCore.Entities.Tle tleModel)
         {
+            Stopwatch st = new();
+
+            st.Start();
+
             if (tleModel == null) return null;
 
             var passes = new List<SatellitePassResponseFromTle>();
@@ -100,6 +125,10 @@ namespace SatopsApplication.Services
                     Console.WriteLine($"Tle data is invalid. See details ----> {ex.Message}");
                 }
             }
+
+            st.Stop();
+
+            Console.WriteLine($"Get passes result {st.Elapsed}");
 
             return passes.OrderBy(x => x.AOS).ToList();
         }
@@ -147,10 +176,8 @@ namespace SatopsApplication.Services
             catch (Exception ex) { return null; }
         }
 
-        public async Task<string> CheckTleActivity(List<TleData> tleData)
+        public async Task<List<string>> CheckTleActivity(List<TleData> tleData)
         {
-            if (!tleData.Any()) return "TLE data not found";
-
             var responseList = new List<string>();
 
             foreach (var tle in tleData)
@@ -167,12 +194,12 @@ namespace SatopsApplication.Services
 
                 var time = new DateTime(currentYear, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddDays(day - 1); // epoch tanımlanma zamanı
 
-                if (DateTime.Now.AddDays(-3) >= time) responseList.Add(tle.SatelliteName);
+                if (time.AddDays(2) <= DateTime.Now) responseList.Add(tle.SatelliteName);
 
                 continue;
             }
 
-            return responseList.Any() ? "TLE data is valid" : "Some TLE data is invalid";
+            return responseList.Any() ? responseList : new List<string>();
         }
     }
 }

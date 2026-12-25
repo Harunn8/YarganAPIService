@@ -56,9 +56,9 @@ namespace RuleAPI.Controllers
         }
 
         [HttpPut("startorstop/{id},{isStart}")]
-        public async Task<ActionResult> StartOrStopCronPolicy(Guid id, bool isStart)
+        public async Task<ActionResult> StartOrStopCronPolicy([FromBody] CronJobStatusModel statusModel)
         {
-            var response = await _service.StartOrStopCronPolicy(id, isStart);
+            var response = await _service.StartOrStopCronPolicy(statusModel);
 
             return Ok(response);
         }

@@ -121,7 +121,7 @@ namespace SatopsApplication.Services
                     var cronPolicyModel = new AddCronPolicyModel
                     {
                         Name = policyScript.Name,
-                        CronFormat = null,
+                        CronFormat = string.Empty,
                         ForOnce = true,
                         StartAt = pass.AOS.AddSeconds(-tleConfiguration.SetupInterval),
                         EndAt = pass.LOS,
@@ -176,17 +176,17 @@ namespace SatopsApplication.Services
 
         private async Task<PolicyScriptResponse> CreateSatopsScript(SatellitePasses pass)
         {
-            if (pass.PolicyScriptId == Guid.Empty) pass.PolicyScriptId = Guid.Parse("01a1169e-b0c4-7415-84c2-96a01c464cd6");
+            if (pass.PolicyScriptId == Guid.Empty) pass.PolicyScriptId = Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f");
 
             var policyScript = await _ruleapiClient.GetPolicyScript(pass.PolicyScriptId);
 
             // Herhangi bir script seçimi yoksa default script atanır.
-            if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(Guid.Parse("01a1169e-b0c4-7415-84c2-96a01c464cd6"));
+            if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f"));
 
             var defaultScript = @$"SendMqttMessage(""Satops/Jobs"",""Pass Started"");
                                     WriteLogToConsole($""{pass.Name} go to start position."");
                                     var snrStauts = GetData(""{Convert.ToString(Guid.NewGuid())}"");
-                                    if(snrStatus == null) WriteLogToConsole($""{pass.Name} SNR not found. Tracking stopeed"");";
+                                    if(snrStatus == null) WriteLogToConsole($""{pass.Name} SNR not found. Tracking stopped"");";
 
             var script = defaultScript + policyScript.Script;
 

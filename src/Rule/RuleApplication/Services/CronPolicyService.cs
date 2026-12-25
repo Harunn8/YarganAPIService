@@ -39,18 +39,18 @@ namespace RuleApplication.Services
 
         public async Task<CronPolicyResponse> GetCronPolicyById(Guid id) => _mapper.Map<CronPolicyResponse>(await _repository.GetCronJobById(id));
 
-        public async Task<bool> StartOrStopCronPolicy(Guid id, bool isStart)
+        public async Task<bool> StartOrStopCronPolicy(CronJobStatusModel statusModel)
         {
-            var cronPolicy = await _repository.GetCronJobById(id);
+            var cronPolicy = await _repository.GetCronJobById(statusModel.Id);
 
             if (cronPolicy == null) return false;
 
-            cronPolicy.IsRunning = isStart;
+            cronPolicy.IsRunning = statusModel.Status;
             cronPolicy.UpdateDate = DateTime.Now;
 
             var response = JsonConvert.SerializeObject(_mapper.Map<CronPolicyResponse>(await _repository.UpdateAsync(cronPolicy)));
 
-            if(!isStart) _mqtt.PublishMessageAsync("RuleEngine/DeleteCronJob", $"{response}");
+            if(!statusModel.Status) _mqtt.PublishMessageAsync("RuleEngine/DeleteCronJob", $"{response}");
 
             else _mqtt.PublishMessageAsync("RuleEngine/Run", $"{response}");
 

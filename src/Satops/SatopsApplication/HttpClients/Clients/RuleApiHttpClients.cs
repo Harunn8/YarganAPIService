@@ -95,13 +95,9 @@ namespace SatopsApplication.HttpClients.Clients
 
         public async Task<bool> StartCronPolicy(Guid id, bool status = true)
         {
-            var request = new
-            {
-                Id = id,
-                Status = status
-            };
+            var startModel = new CronJobStatusModel { Id = id, Status = status };
 
-            var response = await _client.PutAsJsonAsync($"{_settings.StartCronPolicyScriptUrl}", request);
+            var response = await _client.PutAsJsonAsync($"{_settings.StartCronPolicyScriptUrl}", startModel);
 
             return JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
         }
