@@ -15,13 +15,15 @@ namespace DeviceApplication.Services
     public class DeviceService : IDeviceService
     {
         private readonly DeviceRepository _repository;
+        private readonly DataInUseRepository _dataInUseRepository;
         private readonly IMapper _mapper;
         private readonly IUserLogService _userLog;
         private readonly ITokenInformationService _tokenInformation;
 
-        public DeviceService(DeviceRepository repository, IMapper mapper, IUserLogService userLog, ITokenInformationService tokenInformation)
+        public DeviceService(DeviceRepository repository, DataInUseRepository dataInUseRepository, IMapper mapper, IUserLogService userLog, ITokenInformationService tokenInformation)
         {
             _repository = repository;
+            _dataInUseRepository = dataInUseRepository;
             _mapper = mapper;
             _userLog = userLog;
             _tokenInformation = tokenInformation;

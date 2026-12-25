@@ -29,7 +29,7 @@ namespace YarganCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Content")
+                    b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -42,9 +42,6 @@ namespace YarganCore.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsAck")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
@@ -61,11 +58,9 @@ namespace YarganCore.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("SecondCondition")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("SecondThreshold")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("Severity")
@@ -155,20 +150,19 @@ namespace YarganCore.Migrations
                     b.ToTable("CronPolicies");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
+            modelBuilder.Entity("YarganCore.Entities.DataInUse", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("DataId")
+                    b.Property<int>("DataType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("DataType")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("EntityId")
+                    b.Property<Guid?>("EntityId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("EntityName")
@@ -183,7 +177,9 @@ namespace YarganCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("DataInUses");
+                    b.HasIndex("DeviceId");
+
+                    b.ToTable("DataInUse");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
@@ -292,6 +288,31 @@ namespace YarganCore.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Pags");
+                });
+
+            modelBuilder.Entity("YarganCore.Entities.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<List<string>>("Permissions")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Role");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.SatellitePasses", b =>
@@ -463,11 +484,13 @@ namespace YarganCore.Migrations
                     b.Navigation("PolicyScript");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
+            modelBuilder.Entity("YarganCore.Entities.DataInUse", b =>
                 {
                     b.HasOne("YarganCore.Entities.Devices", null)
                         .WithMany("DataInUses")
-                        .HasForeignKey("DevicesId");
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>

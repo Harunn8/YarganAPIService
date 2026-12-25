@@ -214,7 +214,9 @@ namespace SatopsApplication.Services
 
             if (passes.Count == 0) return false;
 
-            foreach (var pass in passes) pass.Status = PassStatus.Canceled;
+            passes.ForEach(x => x.Status = PassStatus.Canceled);
+
+            await _repository.UpdateRange(passes);
 
             _mqtt.PublishMessageAsync("Satops/Jobs", "All Passes Canceled");
 

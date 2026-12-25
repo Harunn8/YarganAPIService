@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DataInUseApplication.Responses
+﻿namespace DataInUseApplication.Responses
 {
     public class DataInUseResponse
     {
@@ -10,6 +6,6 @@ namespace DataInUseApplication.Responses
         public Guid EntityId { get; set; }
         public string EntityName { get; set; }
         public string DataType { get; set; }
-        public Guid DataId { get; set; }
+        public Guid DeviceId { get; set; }
     }
 }

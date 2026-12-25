@@ -34,11 +34,8 @@ namespace SatopsApplication.Services
             return _mapper.Map<AutoTleAddResponse>(response);
         }
 
-        // Tüm tetikleme işlemlerini kendisi burada yapar.
         public async void RunAutoTleUpdate(CancellationToken ct = default)
-        {
-            // WhoAmI ve ardından gerekliyse Login istekleri...
-            
+        {            
             var tleConfiguration = await _repository.GetAsync(x => !x.IsDeleted);
 
             if (tleConfiguration is null) return;

@@ -47,7 +47,7 @@ namespace Helpers.Middlewares
             {
                 context.Response.StatusCode = StatusCodes.Status409Conflict;
 
-                await context.Response.WriteAsJsonAsync(new { message = "Aynı istek kısa süre önce alındı veya şu an işleniyor." });
+                //await context.Response.WriteAsJsonAsync(new { message = "Aynı istek kısa süre önce alındı veya şu an işleniyor." });
 
                 return;
             }

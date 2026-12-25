@@ -78,17 +78,17 @@ builder.Services.AddScoped<IAutoTleHttpClients, AutoTleUpdateClients>();
 
 builder.Services.AddScoped<ISatellitePassService, SatellitePassService>();
 
-builder.Services.AddScoped<AutoTleRepository>();
+//builder.Services.AddScoped<AutoTleRepository>();
 
-builder.Services.AddScoped<IAutoTleService, AutoTleService>();
+//builder.Services.AddScoped<IAutoTleService, AutoTleService>();
 
-builder.Services.AddSingleton<AutoTLECheckerService>();
+//builder.Services.AddSingleton<AutoTLECheckerService>();
 
-builder.Services.AddHostedService(sp => sp.GetRequiredService<AutoTLECheckerService>());
+//builder.Services.AddHostedService(sp => sp.GetRequiredService<AutoTLECheckerService>());
 
-builder.Services.AddSingleton<AutoTLECheckerListenerService>();
+//builder.Services.AddSingleton<AutoTLECheckerListenerService>();
 
-builder.Services.AddHostedService<SatopsJobs>();
+//builder.Services.AddHostedService<SatopsJobs>();
 
 
 Log.Information("Satops API started");
@@ -105,7 +105,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.Services.GetRequiredService<AutoTLECheckerListenerService>();
+//app.Services.GetRequiredService<AutoTLECheckerListenerService>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

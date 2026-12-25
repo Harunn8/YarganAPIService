@@ -9,9 +9,9 @@ namespace DataInUseApplication.Mapper
     {
         public DataInUseMappingProfile()
         {
-            CreateMap<DataInUses, AddDataInUseModel>().ReverseMap();
-            CreateMap<DataInUses, DataInUseResponse>().ReverseMap();
-            CreateMap<DataInUses, UpdateDataInUseModel>().ReverseMap();
+            CreateMap<DataInUse, AddDataInUseModel>().ReverseMap();
+            CreateMap<DataInUse, DataInUseResponse>().ReverseMap();
+            CreateMap<DataInUse, UpdateDataInUseModel>().ReverseMap();
         }
     }
 }

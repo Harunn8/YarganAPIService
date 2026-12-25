@@ -22,6 +22,9 @@
     <Project Path="src/Login/LoginAPI/LoginAPI.csproj" Id="ad3e509d-60ea-4074-aeaa-30aa773588ba" />
     <Project Path="src/Login/LoginApplication/LoginApplication.csproj" Id="cf5209e3-25af-4f99-bdc2-56760553a3fd" />
   </Folder>
+  <Folder Name="/src/Monitoring/">
+    <Project Path="src/Monitor/MonitoringAPI/MonitoringAPI.csproj" Id="6e7b7059-b8b6-40b1-8a13-cd45c17d60b6" />
+  </Folder>
   <Folder Name="/src/Rule/">
     <Project Path="src/Rule/RuleAPI/RuleAPI.csproj" Id="37a4328d-d06d-4234-aa4e-a0aa4835f069" />
     <Project Path="src/Rule/RuleApplication/RuleApplication.csproj" Id="50494305-7c10-4ee2-8fad-00094339b660" />

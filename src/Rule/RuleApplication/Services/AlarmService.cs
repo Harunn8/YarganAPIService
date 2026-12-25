@@ -28,8 +28,6 @@ namespace RuleApplication.Services
             {
                 var entity = _mapper.Map<Alarms>(alarmModel);
 
-                entity.IsActive = true;
-
                 var response = _mapper.Map<AlarmResponse>(await _repository.AddAsync(entity));
                 
                 var payload = JsonConvert.SerializeObject(alarmModel);
@@ -54,7 +52,7 @@ namespace RuleApplication.Services
             {
                 response = await _repository.Delete(id);
 
-                _mqtt.PublishMessageAsync("RuleEngine/AddAlarm", $"{id}");
+                _mqtt.PublishMessageAsync("RuleEngine/DeleteAlarm", $"{id}");
 
                 return response;
             }
@@ -68,9 +66,8 @@ namespace RuleApplication.Services
 
         public async Task<List<AlarmResponse>> GetAlarmsWithDeviceId(Guid id) => _mapper.Map<List<AlarmResponse>>(await _repository.GetAlarmsByDeviceId(id));
 
-        public async Task<List<AlarmResponse>> GetAllActiveAlarms() => _mapper.Map<List<AlarmResponse>>(await _repository.GetAllActiveAlarms());
-
-        public async Task<List<AlarmResponse>> GetAllAlarm() => _mapper.Map<List<AlarmResponse>>(await _repository.GetAllAsync());
+        // RE tarafından kullanılır. İlk açılış anında tüm alarmları alarak gelen verileri işler.
+        public async Task<List<AlarmResponse>> GetAllAlarm() => _mapper.Map<List<AlarmResponse>>(await _repository.GetAllAsync()); 
 
         public async Task<bool> ReSetExecuteAlarm(Guid id)
         {
@@ -116,7 +113,11 @@ namespace RuleApplication.Services
         {
             var entity = _mapper.Map<Alarms>(updateModel);
 
-            return _mapper.Map<AlarmResponse>(await _repository.UpdateAsync(entity));
+            var response = _mapper.Map<AlarmResponse>(await _repository.UpdateAsync(entity));
+
+            _mqtt.PublishMessageAsync("RuleEngine/UpdateAlarm", JsonConvert.SerializeObject(response));
+
+            return response;
         }
     }
 }

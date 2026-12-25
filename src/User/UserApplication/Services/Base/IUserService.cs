@@ -15,5 +15,8 @@ namespace UserApplication.Services.Base
         Task<bool> Login(string userName, string password);
         Task<bool> LogOut();
         Task<bool> DeleteUser(Guid id);
+        Task<RoleResponse> AddRole(AddRoleModel addRoleModel);
+        Task<RoleResponse> UpdateRole(UpdateRoleModel updateRoleModel);
+        Task<bool> DeleteRole(Guid id);
     }
 }

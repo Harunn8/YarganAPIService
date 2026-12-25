@@ -1,13 +1,14 @@
 ﻿using AutoMapper;
+using SatopsApplication.HttpClients.Clients.Base;
 using SatopsApplication.Models;
 using SatopsApplication.Responses;
 using SatopsApplication.Services.Base;
-using YarganCore.Repositories;
-using SGPdotNET.Observation;
 using SGPdotNET.CoordinateSystem;
+using SGPdotNET.Observation;
 using SGPdotNET.Util;
-using SatopsApplication.HttpClients.Clients.Base;
+using System.Globalization;
 using YarganCore.Entities;
+using YarganCore.Repositories;
 
 namespace SatopsApplication.Services
 {
@@ -34,7 +35,9 @@ namespace SatopsApplication.Services
 
             var entity = _mapper.Map<YarganCore.Entities.Tle>(addModel);
 
-            //var tleDataConvertedJson = JsonConvert.SerializeObject<TleData>(entity.TleData);
+            var tleActivity = await CheckTleActivity(addModel.TleData);
+
+            if (tleActivity.Contains("invalid")) return null;
 
             var response = await _repository.AddAsync(entity);
 
@@ -43,17 +46,30 @@ namespace SatopsApplication.Services
             return passes;
         }
 
+        public async Task<List<SatellitePassResponseFromTle>> GetSchedules()
+        {
+            var tleData = await _repository.GetTleByDefault();
+
+            if (tleData is null) return null;
+
+            return await GetActivePasses(tleData);
+        }
+
         private async Task<List<SatellitePassResponseFromTle>> GetActivePasses(YarganCore.Entities.Tle tleModel)
         {
             if (tleModel == null) return null;
 
             var passes = new List<SatellitePassResponseFromTle>();
 
-            var locations = new GeodeticCoordinate(tleModel.Latitude, tleModel.Longitude, tleModel.Altitude / 1000.0);
+            var locations = new GeodeticCoordinate(Angle.FromDegrees(tleModel.Latitude), Angle.FromDegrees(tleModel.Longitude), tleModel.Altitude);
 
             var groundStation = new GroundStation(locations);
 
             var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+
+            var startUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(tleModel.StartAt, DateTimeKind.Unspecified), turkeyTimeZone);
+
+            var endUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(tleModel.EndAt, DateTimeKind.Unspecified), turkeyTimeZone);
 
             foreach (var tle in tleModel.TleData)
             {
@@ -61,7 +77,7 @@ namespace SatopsApplication.Services
                 {
                     var satellite = new Satellite(tle.SatelliteName, tle.Line1, tle.Line2);
 
-                    var observation = groundStation.Observe(satellite, DateTime.SpecifyKind(tleModel.StartAt, DateTimeKind.Local), DateTime.SpecifyKind(tleModel.EndAt, DateTimeKind.Local), TimeSpan.FromSeconds(10), Angle.FromDegrees(tleModel.MinElevation));
+                    var observation = groundStation.Observe(satellite, startUtc, endUtc, TimeSpan.FromSeconds(2), Angle.FromDegrees(tleModel.MinElevation), clipToStartTime: true, clipToEndTime: true, resolution: 5);
 
                     if (observation.Count == 0) continue;
 
@@ -72,7 +88,8 @@ namespace SatopsApplication.Services
                             Name = pass.Satellite.Name,
                             AOS = TimeZoneInfo.ConvertTimeFromUtc(pass.Start, turkeyTimeZone),
                             LOS = TimeZoneInfo.ConvertTimeFromUtc(pass.End, turkeyTimeZone),
-                            Duration = Math.Round(Convert.ToDouble((pass.End - pass.Start).TotalMinutes),2)
+                            Duration = Convert.ToString((pass.End - pass.Start).TotalMinutes),
+                            MaximumElevation = Math.Round(pass.MaxElevation.Degrees,4)
                         };
 
                         passes.Add(passResponse);
@@ -102,7 +119,7 @@ namespace SatopsApplication.Services
         }
 
         public async Task<TleResponse> GetTle() => _mapper.Map<TleResponse>(await _repository.GetTleByDefault());
- 
+
         public async Task<List<ActiveTleResponses>> GetActiveTle(string satelliteName)
         {
             if (string.IsNullOrWhiteSpace(satelliteName)) return null;
@@ -114,7 +131,7 @@ namespace SatopsApplication.Services
 
         public async Task<TleResponse> UpdateTle(UpdateTleModel updateModel)
         {
-            try 
+            try
             {
                 var existingTle = await _repository.GetAsync(x => x.Id == updateModel.Id);
 
@@ -127,7 +144,35 @@ namespace SatopsApplication.Services
                 return _mapper.Map<TleResponse>(existingTle);
             }
 
-            catch(Exception ex) { return null; }   
+            catch (Exception ex) { return null; }
+        }
+
+        public async Task<string> CheckTleActivity(List<TleData> tleData)
+        {
+            if (!tleData.Any()) return "TLE data not found";
+
+            var responseList = new List<string>();
+
+            foreach (var tle in tleData)
+            {
+                var line1 = tle.Line1;
+
+                string epochTimeRaw = line1.Substring(18, 14).Trim();
+
+                var year = int.Parse(epochTimeRaw.Substring(0, 2));
+
+                var day = double.Parse(epochTimeRaw.Substring(2), CultureInfo.InvariantCulture);
+
+                int currentYear = year >= 50 ? 1900 + year : 2000 + year;
+
+                var time = new DateTime(currentYear, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddDays(day - 1); // epoch tanımlanma zamanı
+
+                if (DateTime.Now.AddDays(-3) >= time) responseList.Add(tle.SatelliteName);
+
+                continue;
+            }
+
+            return responseList.Any() ? "TLE data is valid" : "Some TLE data is invalid";
         }
     }
 }

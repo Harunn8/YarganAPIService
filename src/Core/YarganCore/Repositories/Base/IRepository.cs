@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using System.Text;
+﻿using System.Linq.Expressions;
 using YarganCore.Entities.Base;
 
 namespace YarganCore.Repositories.Base
@@ -9,6 +6,7 @@ namespace YarganCore.Repositories.Base
     public interface IRepository<T> where T : BaseEntity 
     {
         public Task<T> AddAsync(T entity);
+        public Task<List<T>> AddRangeAsyncWithReturn(IEnumerable<T> entities);
         public Task<List<T>> GetAllAsync();
         public Task<T> GetById(Guid id);
         public Task<T> GetAsync(Expression<Func<T, bool>> filter, bool disableTracking = true);

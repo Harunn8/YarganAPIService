@@ -15,16 +15,25 @@ namespace UserApplication.Services
     public class UserService : IUserService
     {
         private readonly UserRepository _repository;
+        private readonly RoleRepository _roleRepository;
         private readonly IMapper _mapper;
         private readonly IUserLogService _userLogService;
         private readonly ITokenInformationService _tokenInformation;
 
-        public UserService(UserRepository repository, IMapper mapper, IUserLogService userLogService, ITokenInformationService tokenInformation)
+        public UserService(UserRepository repository, RoleRepository roleRepository, IMapper mapper, IUserLogService userLogService, ITokenInformationService tokenInformation)
         {
             _repository = repository;
+            _roleRepository = roleRepository;
             _mapper = mapper;
             _userLogService = userLogService;
             _tokenInformation = tokenInformation;
+        }
+
+        public async Task<RoleResponse> AddRole(AddRoleModel addRoleModel)
+        {
+            var response = await _roleRepository.AddAsync(_mapper.Map<Role>(addRoleModel));
+
+            return _mapper.Map<RoleResponse>(response);
         }
 
         public async Task<UserResponse> AddUser(AddUserModel addModel)
@@ -53,6 +62,8 @@ namespace UserApplication.Services
 
             return _mapper.Map<UserResponse>(response);
         }
+
+        public async Task<bool> DeleteRole(Guid id) => await _roleRepository.Delete(id);
 
         public async Task<bool> DeleteUser(Guid id) => await _repository.Delete(id);
 
@@ -103,6 +114,13 @@ namespace UserApplication.Services
             // Stateless bir uygulamada logout işlemi için token blacklist yapılabilir.
 
             throw new NotImplementedException();
+        }
+
+        public async Task<RoleResponse> UpdateRole(UpdateRoleModel updateRoleModel)
+        {
+            var response = await _roleRepository.UpdateAsync(_mapper.Map<Role>(updateRoleModel));
+
+            return _mapper.Map<RoleResponse>(response);
         }
 
         public async Task<UserResponse> UpdateUser(UpdateUserModel updateModel)

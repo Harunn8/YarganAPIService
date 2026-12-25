@@ -24,6 +24,15 @@ namespace YarganCore.Repositories
             return response.Entity;
         }
 
+        public async Task<List<T>> AddRangeAsyncWithReturn(IEnumerable<T> entities)
+        {
+            await _dbContext.Set<T>().AddRangeAsync(entities);
+
+            await _dbContext.SaveChangesAsync();
+
+            return entities.ToList();
+        }
+
         public async Task<bool> Delete(Guid id)
         {
             var entity = await GetById(id);

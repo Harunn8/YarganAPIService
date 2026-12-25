@@ -4,7 +4,7 @@ using YarganCore.Entities;
 
 namespace YarganCore.Repositories
 {
-    public class DataInUseRepository : Repository<DataInUses>
+    public class DataInUseRepository : Repository<DataInUse>
     {
         private readonly YarganAppDbContext _dbContext;
 
@@ -13,7 +13,7 @@ namespace YarganCore.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<List<DataInUses>> GetDataInUsesByDataId(Guid dataId) => await _dbContext.Set<DataInUses>().Where(x => x.DataId == dataId).AsNoTracking().ToListAsync();
+        public async Task<List<DataInUse>> GetDataInUsesByDataId(Guid dataId) => await _dbContext.Set<DataInUse>().Where(x => x.Id == dataId).AsNoTracking().ToListAsync();
         public async Task<bool> DeleteDataInUsesByDataId(Guid dataId)
         {
             var dataInUses = await GetDataInUsesByDataId(dataId);
@@ -22,7 +22,7 @@ namespace YarganCore.Repositories
 
             try
             {
-                _dbContext.Set<DataInUses>().RemoveRange(dataInUses);
+                _dbContext.Set<DataInUse>().RemoveRange(dataInUses);
 
                 await _dbContext.SaveChangesAsync();
 

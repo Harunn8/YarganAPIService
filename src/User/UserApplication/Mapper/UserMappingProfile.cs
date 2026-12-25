@@ -12,6 +12,10 @@ namespace UserApplication.Mapper
             CreateMap<Users, AddUserModel>().ReverseMap();
             CreateMap<Users, UpdateUserModel>().ReverseMap();
             CreateMap<Users, UserResponse>().ReverseMap();
+
+            CreateMap<Role, AddRoleModel>().ReverseMap();
+            CreateMap<Role, RoleResponse>().ReverseMap();
+            CreateMap<Role, UpdateRoleModel>().ReverseMap();
         }
     }
 }

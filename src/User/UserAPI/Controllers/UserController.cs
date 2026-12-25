@@ -108,5 +108,29 @@ namespace UserAPI.Controllers
 
             return Ok();
         }
+
+        [HttpPost("AddRole")]
+        public async Task<ActionResult> AddRole([FromBody] AddRoleModel addRoleModel)
+        {
+            var response = await _userService.AddRole(addRoleModel);
+
+            return string.IsNullOrEmpty(response.Name) ? BadRequest("Role could not add") : Ok(response);
+        }
+
+        [HttpPut("UpdateRole")]
+        public async Task<ActionResult> UpdateRole([FromBody] UpdateRoleModel updateRoleModel)
+        {
+            var response = await _userService.UpdateRole(updateRoleModel);
+
+            return string.IsNullOrEmpty(response.Name) ? BadRequest("Role could not update") : Ok(response);
+        }
+
+        [HttpDelete("DeleteRole")]
+        public async Task<ActionResult> DeleteRole(Guid id)
+        {
+            var response = await _userService.DeleteRole(id);
+
+            return response is false ? BadRequest("Role could not delete") : Ok(response);
+        }
     }
 }

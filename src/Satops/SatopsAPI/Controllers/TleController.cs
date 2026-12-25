@@ -47,6 +47,14 @@ namespace SatopsAPI.Controllers
             return response == null ? NotFound("Tle not found") : Ok(response);
         }
 
+        [HttpGet]
+        public async Task<ActionResult> GetSchedules()
+        {
+            var response = await _service.GetSchedules();
+
+            return response is null ? NotFound("Active schedule(s) not found.") : Ok(response);
+        }
+
         [HttpPut]
         public async Task<ActionResult> UpdateTle([FromBody] UpdateTleModel updateModel)
             => Ok(await _service.UpdateTle(updateModel));
