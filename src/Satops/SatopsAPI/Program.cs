@@ -6,6 +6,7 @@ using Helpers.UserLogService.Service;
 using Helpers.UserLogService.Service.Base;
 using Microsoft.EntityFrameworkCore;
 using MQTTnet;
+using SatopsApplication.GhostPass;
 using SatopsApplication.HttpClients.Clients;
 using SatopsApplication.HttpClients.Clients.Base;
 using SatopsApplication.HttpClients.Settings;
@@ -77,6 +78,12 @@ builder.Services.AddScoped<IRuleApiHttpClients, RuleApiHttpClients>();
 builder.Services.AddScoped<IAutoTleHttpClients, AutoTleUpdateClients>();
 
 builder.Services.AddScoped<ISatellitePassService, SatellitePassService>();
+
+builder.Services.AddSingleton<GhostSessionStore>();
+
+builder.Services.AddScoped<IGhostPassService, GhostPassService>();
+
+builder.Services.AddHostedService<GhostSessionMonitor>();
 
 //builder.Services.AddScoped<AutoTleRepository>();
 
