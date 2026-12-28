@@ -21,13 +21,7 @@ namespace YarganCore.Entities
         public List<TleData> TleDatas { get; set; }
     }
 
-    public class TleData : BaseEntity
-    {
-        public List<TleLines> TleLines { get; set; }
-        public Guid GroundStationId { get; set; }
-    }
-
-    public class TleLines
+    public class TleData
     {
         public string SatelliteName { get; set; }
         public string Line1 { get; set; }
