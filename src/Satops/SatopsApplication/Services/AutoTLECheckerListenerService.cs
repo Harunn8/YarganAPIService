@@ -20,33 +20,33 @@ namespace SatopsApplication.Services
             _mapper = mapper;
         }
 
-        private async void OnTLEUpdate(List<ActiveTleResponses> tleResponseModel)
-        {
-            try
-            {
-                var client = _clientFactory.CreateClient("TleAPIClient");
+        //private async void OnTLEUpdate(List<ActiveTleResponses> tleResponseModel)
+        //{
+        //    try
+        //    {
+        //        var client = _clientFactory.CreateClient("TleAPIClient");
 
-                client.BaseAddress = new Uri("http://localhost:5131/");
+        //        client.BaseAddress = new Uri("http://localhost:5131/");
 
-                var existingTleInformation = await client.GetAsync("api/Tle/GetTle");
+        //        var existingTleInformation = await client.GetAsync("api/Tle/GetTle");
 
-                if (existingTleInformation?.StatusCode != System.Net.HttpStatusCode.OK) return;
+        //        if (existingTleInformation?.StatusCode != System.Net.HttpStatusCode.OK) return;
 
-                var information = JsonConvert.DeserializeObject<TleResponse>(await existingTleInformation.Content.ReadAsStringAsync());
+        //        var information = JsonConvert.DeserializeObject<TleResponse>(await existingTleInformation.Content.ReadAsStringAsync());
 
-                if (information is null) return;
+        //        if (information is null) return;
 
-                var mappedModel = _mapper.Map<TleResponse>(information);
+        //        var mappedModel = _mapper.Map<TleResponse>(information);
 
-                var updateModel = _mapper.Map<UpdateTleModel>(mappedModel);
+        //        var updateModel = _mapper.Map<UpdateTleModel>(mappedModel);
 
-                var updateResponse = await client.PutAsJsonAsync("api/Tle/UpdateTle", updateModel);
+        //        var updateResponse = await client.PutAsJsonAsync("api/Tle/UpdateTle", updateModel);
 
-                if (updateResponse?.StatusCode != System.Net.HttpStatusCode.OK) return;
+        //        if (updateResponse?.StatusCode != System.Net.HttpStatusCode.OK) return;
 
-                Console.WriteLine($"INFORMATION !!!!!!!!!!!   !!!!!!!!!!!!!!!!!!!!!!!!!! TLE datas was update: Time {DateTime.Now}");
-            }
-            catch (Exception ex) { }
-        }
+        //        Console.WriteLine($"INFORMATION !!!!!!!!!!!   !!!!!!!!!!!!!!!!!!!!!!!!!! TLE datas was update: Time {DateTime.Now}");
+        //    }
+        //    catch (Exception ex) { }
+        //}
     }
 }

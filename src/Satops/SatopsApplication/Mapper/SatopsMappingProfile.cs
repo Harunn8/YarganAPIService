@@ -17,14 +17,6 @@ namespace SatopsApplication.Mapper
             CreateMap<SatellitePasses, SatellitePassResponseFromTle>().ReverseMap();
             CreateMap<SatellitePassResponse, SatellitePassResponseFromTle>().ReverseMap();
 
-            CreateMap<Tle, AddTleModel>().ReverseMap();
-            CreateMap<Tle, TleResponse>().ReverseMap();
-            CreateMap<Tle, UpdateTleModel>().ReverseMap();
-            CreateMap<TleData, ActiveTleResponses>().ReverseMap();
-            CreateMap<TleResponse, UpdateTleModel>();
-            CreateMap<TleResponse, ActiveTleResponses>().ReverseMap()
-                .ForMember(dest => dest.TleData, opt => opt.MapFrom(src => src));
-
             CreateMap<AutoTleInformations, AddAutoTleInformationModel>().ReverseMap();
             CreateMap<AutoTleInformations, AutoTleAddResponse>().ReverseMap();
             CreateMap<AutoTleInformations, UpdateAutoTleModel>();

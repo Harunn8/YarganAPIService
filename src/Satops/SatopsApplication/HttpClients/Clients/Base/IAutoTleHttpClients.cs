@@ -7,6 +7,6 @@ namespace SatopsApplication.HttpClients.Clients.Base
         public Task<bool> WhoAmI();
         public Task<bool> LoginAsync(string userName, string password);
         public Task<string> GetTleAsync(string[] noradIds);
-        public Task<TleResponse> GetExistingTle();
+        //public Task<TleResponse> GetExistingTle();
     }
 }

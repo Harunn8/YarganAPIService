@@ -13,15 +13,10 @@ namespace YarganCore.AppDbContext
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Tle>().OwnsMany(x => x.TleData, builder =>
-            {
-                builder.ToJson();
-            });
-
             modelBuilder.Entity<DataInUse>().HasOne<Devices>().WithMany(d => d.DataInUses).HasForeignKey(x => x.DeviceId);
 
             var entityTypes = Assembly.GetExecutingAssembly().GetTypes()
-                .Where(x => x.IsClass && !x.IsAbstract && x != typeof(TleData) && x.Namespace == "YarganCore.Entities");
+                .Where(x => x.IsClass && !x.IsAbstract && x.Namespace == "YarganCore.Entities");
 
             foreach (var type in entityTypes) modelBuilder.Entity(type);
         }

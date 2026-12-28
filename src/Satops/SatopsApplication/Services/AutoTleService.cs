@@ -46,65 +46,65 @@ namespace SatopsApplication.Services
 
             // NoradId'ler ile ilgili tle verilerini alma
 
-            var activeTles = await GetActiveTleByNoradIds();
+            //var activeTles = await GetActiveTleByNoradIds();
 
             // TleService'e gidecek olan bir event ile ilgili tle verilerinin update işlemi ve pass calculator durumları
 
-            if (activeTles.Count is 0) return;
+            //if (activeTles.Count is 0) return;
 
-            var existingTles = await _httpClient.GetExistingTle();
+            //var existingTles = await _httpClient.GetExistingTle();
 
-            if (existingTles is null) return;
+            //if (existingTles is null) return;
 
-            _mapper.Map(existingTles, activeTles);
+            //_mapper.Map(existingTles, activeTles);
         }
 
         // HttpClient istekleri ile sırasıyla aşamaları tamamlayıp daha sonrasında gelen tek string metin içerisinde ilgili TLE verilerini ayrıştırır.
         // Ayrıştırma işlemi ayrı bir metod içerisinde yapılmaktadır.
-        public async Task<List<ActiveTleResponses>> GetActiveTleByNoradIds()
-        {
-            var noradIds = (await _repository.GetAsync(x => !x.IsDeleted)).NoradIds;
+        //public async Task<List<ActiveTleResponses>> GetActiveTleByNoradIds()
+        //{
+        //    var noradIds = (await _repository.GetAsync(x => !x.IsDeleted)).NoradIds;
 
-            var tleResponse = await _httpClient.GetTleAsync(noradIds);
+        //    var tleResponse = await _httpClient.GetTleAsync(noradIds);
 
-            if (string.IsNullOrEmpty(tleResponse)) return new List<ActiveTleResponses>();
+        //    if (string.IsNullOrEmpty(tleResponse)) return new List<ActiveTleResponses>();
 
-            var parsedTleResponse = await ParseTleData(tleResponse);
+        //    var parsedTleResponse = await ParseTleData(tleResponse);
 
-            return parsedTleResponse;
-        }
+        //    return parsedTleResponse;
+        //}
 
-        private async Task<List<ActiveTleResponses>> ParseTleData(string tleData)
-        {
-            var lines = tleData.Split("\r\n").Select(x => x.Trim()).ToList();
+        //private async Task<List<ActiveTleResponses>> ParseTleData(string tleData)
+        //{
+        //    var lines = tleData.Split("\r\n").Select(x => x.Trim()).ToList();
 
-            var result = new List<ActiveTleResponses>();
+        //    var result = new List<ActiveTleResponses>();
 
-            for (int i = 0; i + 1 < lines.Count; i++)
-            {
-                if (lines[i].StartsWith("0 ") && lines[i + 1].StartsWith("1 ") && lines[i + 2].StartsWith("2 "))
-                {
-                    string satName = lines[i][2..].Trim();
+        //    for (int i = 0; i + 1 < lines.Count; i++)
+        //    {
+        //        if (lines[i].StartsWith("0 ") && lines[i + 1].StartsWith("1 ") && lines[i + 2].StartsWith("2 "))
+        //        {
+        //            string satName = lines[i][2..].Trim();
 
-                    string line1 = lines[i + 1];
+        //            string line1 = lines[i + 1];
 
-                    string line2 = lines[i + 2];
+        //            string line2 = lines[i + 2];
 
-                    var activeTleResponse = new ActiveTleResponses()
-                    {
-                        SatelliteName = satName,
-                        Line1 = line1,
-                        Line2 = line2,
-                    };
+        //            var activeTleResponse = new ActiveTleResponses()
+        //            {
+        //                SatelliteName = satName,
+        //                Line1 = line1,
+        //                Line2 = line2,
+        //            };
 
-                    result.Add(activeTleResponse);
+        //            result.Add(activeTleResponse);
 
-                    i += 2;
-                }
-            }
+        //            i += 2;
+        //        }
+        //    }
 
-            return result;
-        }
+        //    return result;
+        //}
 
         public async Task<AutoTleGeneralResponse> GetAutoTleConfigurations() => _mapper.Map<AutoTleGeneralResponse>(await _repository.GetAsync(x => !x.IsDeleted));
 

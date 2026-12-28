@@ -68,10 +68,6 @@ builder.Services.AddAutoMapper(opt =>
 
 builder.Services.AddScoped<SatellitePassesRepository>();
 
-builder.Services.AddScoped<TleRepository>();
-
-builder.Services.AddScoped<ITleService, TleService>();
-
 builder.Services.AddScoped<IRuleApiHttpClients, RuleApiHttpClients>();
 
 builder.Services.AddScoped<IAutoTleHttpClients, AutoTleUpdateClients>();

@@ -59,33 +59,6 @@ namespace SatopsApplication.HttpClients.Clients
             return true;
         }
 
-        public async Task<List<ActiveTleResponses>> GetActiveTleResponse(string satelliteName)
-        {
-            List<ActiveTleResponses> tleResponses = new List<ActiveTleResponses>();
-
-            var response = await _client.GetAsync($"{_settings.GetActiveTleUrl}{satelliteName}");
-
-            if (response.StatusCode != System.Net.HttpStatusCode.OK) return null;
-
-            var tleData = JsonConvert.DeserializeObject<SearchResponseModel>(await response.Content.ReadAsStringAsync());
-
-            if (tleData == null || tleData.Members.Count == 0) return null;
-
-            foreach(var item in  tleData.Members)
-            {
-                var model = new ActiveTleResponses
-                {
-                    SatelliteName = item.Name,
-                    Line1 = item.Line1,
-                    Line2 = item.Line2,
-                };
-
-                tleResponses.Add(model);
-            }
-
-            return tleResponses;
-        }
-
         public async Task<PolicyScriptResponse> GetPolicyScript(Guid id)
         {
             var response = await _client.GetAsync($"{_settings.GetPolicyScriptUrl}/{id}?=");

@@ -19,9 +19,9 @@ namespace SatopsAPI.Controllers
         public async Task<ActionResult> GetTleConfiguration() 
             =>  Ok(await _service.GetAutoTleConfigurations());
 
-        [HttpGet]
-        public async Task<ActionResult> GetActiveTLEs()
-            => Ok(await _service.GetActiveTleByNoradIds());
+        //[HttpGet]
+        //public async Task<ActionResult> GetActiveTLEs()
+        //    => Ok(await _service.GetActiveTleByNoradIds());
 
         [HttpPost]
         public async Task<ActionResult> AddAsync([FromBody] AddAutoTleInformationModel model)

@@ -221,6 +221,48 @@ namespace YarganCore.Migrations
                     b.ToTable("Devices");
                 });
 
+            modelBuilder.Entity("YarganCore.Entities.GroundStations", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Altitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("EndAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("MinElevation")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SetupTime")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GroundStations");
+                });
+
             modelBuilder.Entity("YarganCore.Entities.PagDevices", b =>
                 {
                     b.Property<Guid>("Id")
@@ -391,46 +433,41 @@ namespace YarganCore.Migrations
                     b.ToTable("Scripts");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.Tle", b =>
+            modelBuilder.Entity("YarganCore.Entities.TleData", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<double>("Altitude")
-                        .HasColumnType("double precision");
+                    b.Property<Guid>("GroundStationId")
+                        .HasColumnType("uuid");
 
-                    b.Property<DateTime>("EndAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<Guid?>("GroundStationsId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("MinElevation")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
+                    b.Property<string>("Line1")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("SetupInterval")
-                        .HasColumnType("integer");
+                    b.Property<string>("Line2")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                    b.Property<DateTime>("StartAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<string>("SatelliteName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("UpdateDate")
                         .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tle");
+                    b.HasIndex("GroundStationsId");
+
+                    b.ToTable("TleData");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Users", b =>
@@ -523,42 +560,21 @@ namespace YarganCore.Migrations
                     b.Navigation("Pag");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.Tle", b =>
+            modelBuilder.Entity("YarganCore.Entities.TleData", b =>
                 {
-                    b.OwnsMany("YarganCore.Entities.TleData", "TleData", b1 =>
-                        {
-                            b1.Property<Guid>("TleId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<string>("Line1")
-                                .IsRequired();
-
-                            b1.Property<string>("Line2")
-                                .IsRequired();
-
-                            b1.Property<string>("SatelliteName")
-                                .IsRequired();
-
-                            b1.HasKey("TleId", "__synthesizedOrdinal");
-
-                            b1.ToTable("Tle");
-
-                            b1
-                                .ToJson("TleData")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("TleId");
-                        });
-
-                    b.Navigation("TleData");
+                    b.HasOne("YarganCore.Entities.GroundStations", null)
+                        .WithMany("TleDatas")
+                        .HasForeignKey("GroundStationsId");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.Navigation("DataInUses");
+                });
+
+            modelBuilder.Entity("YarganCore.Entities.GroundStations", b =>
+                {
+                    b.Navigation("TleDatas");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Pags", b =>

@@ -9,6 +9,6 @@ namespace SatopsApplication.Services.Base
         Task<AutoTleGeneralResponse> GetAutoTleConfigurations();
         Task<AutoTleGeneralResponse> UpdateAutoTleConfiguration(UpdateAutoTleModel updateModel);
         Task<bool> DeleteAutoTleConfiguration(Guid id);
-        Task<List<ActiveTleResponses>> GetActiveTleByNoradIds();
+        //Task<List<ActiveTleResponses>> GetActiveTleByNoradIds();
     }
 }

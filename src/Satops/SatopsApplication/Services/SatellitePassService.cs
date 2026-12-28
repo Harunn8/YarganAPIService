@@ -17,15 +17,15 @@ namespace SatopsApplication.Services
         private readonly SatellitePassesRepository _repository;
         private readonly IMqttConnection _mqtt;
         private readonly IMapper _mapper;
-        private readonly ITleService _tleService;
+        //private readonly ITleService _tleService;
         private readonly IRuleApiHttpClients _ruleapiClient;
 
-        public SatellitePassService(SatellitePassesRepository repository, IMqttConnection mqtt, IMapper mapper, ITleService tleService, IRuleApiHttpClients ruleApiClient)
+        public SatellitePassService(SatellitePassesRepository repository, IMqttConnection mqtt, IMapper mapper, /*ITleService tleService*/ IRuleApiHttpClients ruleApiClient)
         {
             _repository = repository;
             _mqtt = mqtt;
             _mapper = mapper;
-            _tleService = tleService;
+            //_tleService = tleService;
             _ruleapiClient = ruleApiClient;
 
             Log.Logger = new LoggerConfiguration()
@@ -86,7 +86,7 @@ namespace SatopsApplication.Services
 
             var willBeTrackPasses = new List<SatellitePasses>();
 
-            var tleConfiguration = await _tleService.GetTle();
+            //var tleConfiguration = await _tleService.GetTle();
 
             for (int i = 0; i < willBeSchedulePasses.Count() -1; i++)
             {
@@ -94,7 +94,7 @@ namespace SatopsApplication.Services
 
                 var nextPass = willBeSchedulePasses[i + 1] == null ? null : willBeSchedulePasses[i + 1];
 
-                if (nextPass != null && IsOverlap(currentPass.AOS, currentPass.LOS, nextPass.AOS, nextPass.LOS, tleConfiguration.SetupInterval))
+                if (nextPass != null && IsOverlap(currentPass.AOS, currentPass.LOS, nextPass.AOS, nextPass.LOS, /*tleConfiguration.SetupInterval*/ 5))
                 {
                     var isImportentPass = willBeSchedulePasses[i].IsImportent ? nextPass : currentPass;
 
@@ -123,7 +123,7 @@ namespace SatopsApplication.Services
                         Name = policyScript.Name,
                         CronFormat = string.Empty,
                         ForOnce = true,
-                        StartAt = pass.AOS.AddSeconds(-tleConfiguration.SetupInterval),
+                        //StartAt = pass.AOS.AddSeconds(-tleConfiguration.SetupInterval),
                         EndAt = pass.LOS,
                         PolicyScriptId = policyScript.Id
                     };

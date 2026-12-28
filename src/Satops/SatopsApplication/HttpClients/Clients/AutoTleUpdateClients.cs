@@ -65,14 +65,14 @@ namespace SatopsApplication.HttpClients.Clients
             return JsonConvert.DeserializeObject<WhoAmIResponseModel>(await response.Content.ReadAsStringAsync()).logged_in is false ? false : true;
         }
 
-        public async Task<TleResponse> GetExistingTle()
-        {
-            var response = await _client.GetAsync(_settings.GetExistingTleUrl);
+        //public async Task<TleResponse> GetExistingTle()
+        //{
+        //    var response = await _client.GetAsync(_settings.GetExistingTleUrl);
 
-            if (response?.StatusCode != HttpStatusCode.OK) return null;
+        //    if (response?.StatusCode != HttpStatusCode.OK) return null;
 
-            return JsonConvert.DeserializeObject<TleResponse>(await response.Content.ReadAsStringAsync());
-        }
+        //    return JsonConvert.DeserializeObject<TleResponse>(await response.Content.ReadAsStringAsync());
+        //}
 
         public void Dispose()
         {

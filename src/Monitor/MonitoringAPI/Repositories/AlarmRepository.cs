@@ -1,11 +1,19 @@
 ﻿using MonitoringAPI.Repositories.Base;
+using YarganCore.AppDbContext;
 using YarganCore.Entities;
+using YarganCore.Repositories;
 
 namespace MonitoringAPI.Repositories
 {
-    public class AlarmRepository : IAlarmRepository
+    public class AlarmRepository : Repository<Alarms>
     {
-        private readonly 
+        private readonly YarganAppDbContext _dbContext;
+
+        public AlarmRepository(YarganAppDbContext dbContext) : base(dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
 
         public Task<IReadOnlyList<Alarms>> GetActiveAlarmByDateRange(DateTime? startDate, DateTime? endDate)
         {
