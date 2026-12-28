@@ -387,6 +387,9 @@ namespace YarganCore.Migrations
                     b.Property<double>("Duration")
                         .HasColumnType("double precision");
 
+                    b.Property<Guid>("GroundStationId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 

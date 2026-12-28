@@ -59,15 +59,12 @@ namespace SatopsApplication.Services
         // Db'ye eklenecek geçişlerin çakışma, öncelikli gibi durumları göz önüne alarak yapılandırmasını sağlayan methottur.
         public async Task<List<SatellitePassResponse>> AddPassesFromTle(List<AddPassesScheduleModel> addPassesFromTleModel)
         {
-            var willBeTrackPasses = new List<SatellitePasses>();
+            var willBeSchedulePasses = _mapper.Map<List<SatellitePasses>>(addPassesFromTleModel).Where(x => x.AOS > DateTime.Now).ToList();
 
-            var passes = await GetAllPasses();
+            // Kaydedilecek geçiş yoksa mevcut plan korunur.
+            if (willBeSchedulePasses.Count == 0) return new List<SatellitePassResponse>();
 
-            if (passes.Count != 0) await DeleteAllPasses();
-
-            var willBeScheulerPasses = _mapper.Map<List<SatellitePasses>>(addPassesFromTleModel).Where(x => x.AOS > DateTime.Now).ToList();
-
-            var response = await _repository.AddPasses(willBeTrackPasses);
+            var response = await _repository.ReplacePassesByStations(willBeSchedulePasses);
 
             return _mapper.Map<List<SatellitePassResponse>>(response);
         }
@@ -89,76 +86,105 @@ namespace SatopsApplication.Services
 
             if (willBeSchedulePasses.Count == 0) return false;
 
-            var willBeTrackPasses = new List<SatellitePasses>();
+            var createdJobCount = 0;
 
-            //var tleConfiguration = await _tleService.GetTle();
-
-            for (int i = 0; i < willBeSchedulePasses.Count() -1; i++)
+            // Her istasyonun anteni ayrıdır, çakışma yalnızca aynı istasyonun geçişleri arasında aranır.
+            foreach (var stationPasses in willBeSchedulePasses.GroupBy(x => x.GroundStationId))
             {
-                var currentPass = willBeSchedulePasses[i];
+                var station = await _groundStationService.GetStationById(stationPasses.Key);
 
-                var nextPass = willBeSchedulePasses[i + 1] == null ? null : willBeSchedulePasses[i + 1];
-
-                if (nextPass != null && IsOverlap(currentPass.AOS, currentPass.LOS, nextPass.AOS, nextPass.LOS, /*tleConfiguration.SetupInterval*/ 5))
+                if (station is null)
                 {
-                    var isImportentPass = willBeSchedulePasses[i].IsImportent ? nextPass : currentPass;
+                    Log.Error($"Ground station {stationPasses.Key} not found. {stationPasses.Count()} passes could not schedule");
 
-                    isImportentPass.Status = PassStatus.Skipped;
-
-                    Log.Information($"{isImportentPass.Name} AOS {isImportentPass.AOS} skipped");
-
-                    _mqtt.PublishMessageAsync("Satops/Jobs", $"{isImportentPass.Name} AOS {isImportentPass.AOS} skipped");
-
-                    willBeTrackPasses.Add(isImportentPass);
-
-                    if(currentPass.Status != PassStatus.Skipped) willBeTrackPasses.Add(currentPass);                
+                    continue;
                 }
 
-                willBeTrackPasses.Add(currentPass);
+                foreach (var pass in SelectTrackPasses(stationPasses, station.SetupTime))
+                {
+                    if (await CreatePassJob(pass, station)) createdJobCount++;
+                }
             }
 
-            foreach(var pass in willBeTrackPasses)
+            return createdJobCount > 0;
+        }
+
+        // Çakışan iki geçişten önemli olanı, ikisi de önemli değilse sonra başlayanı seçer.
+        private List<SatellitePasses> SelectTrackPasses(IEnumerable<SatellitePasses> passes, int setupTimeSeconds)
+        {
+            var trackPasses = new List<SatellitePasses>();
+
+            foreach (var pass in passes.OrderBy(x => x.AOS))
             {
-                var station = await _groundStationService.GetStationById(pass.GroundStationId);
+                var previousPass = trackPasses.LastOrDefault();
 
-                if (station is null) return false;
-
-                var tle = station.TleDatas.FirstOrDefault(x => x.SatelliteName.Equals(pass.Name));
-
-                var policyScript = await CreateSatopsScript(pass, station, tle);
-
-                if(policyScript != null)
+                if (previousPass != null && IsOverlap(previousPass.AOS, previousPass.LOS, pass.AOS, pass.LOS, setupTimeSeconds))
                 {
-                    var cronPolicyModel = new AddCronPolicyModel
-                    {
-                        Name = policyScript.Name,
-                        CronFormat = string.Empty,
-                        ForOnce = true,
-                        StartAt = pass.AOS.AddSeconds(station.SetupTime),
-                        EndAt = pass.LOS,
-                        PolicyScriptId = policyScript.Id
-                    };
+                    var skippedPass = previousPass.IsImportent ? pass : previousPass;
 
-                    var addCronPolicyResponse = await _ruleapiClient.AddCronPolicy(cronPolicyModel);
+                    skippedPass.Status = PassStatus.Skipped;
 
-                    if (addCronPolicyResponse == null)
-                    {
-                        _mqtt.PublishMessageAsync("Satops/Jobs", $"{pass.Name} cron job could not created");
+                    Log.Information($"{skippedPass.Name} AOS {skippedPass.AOS} skipped");
 
-                        Log.Error($"{pass.Name} cron job could not create");
+                    _mqtt.PublishMessageAsync("Satops/Jobs", $"{skippedPass.Name} AOS {skippedPass.AOS} skipped");
 
-                        continue;
-                    }
+                    if (skippedPass == pass) continue;
 
-                    var cronPolicyResponse = await _ruleapiClient.StartCronPolicy(addCronPolicyResponse.Id);
-
-                    if (cronPolicyResponse) _mqtt.PublishMessageAsync("Satops/Jobs", $"{pass.Name} job created");
-
-                    Log.Information($"{pass.Name} cron job created");
+                    trackPasses.Remove(previousPass);
                 }
 
+                trackPasses.Add(pass);
+            }
+
+            return trackPasses;
+        }
+
+        private async Task<bool> CreatePassJob(SatellitePasses pass, GroundStationResponse station)
+        {
+            var tle = station.TleDatas.FirstOrDefault(x => x.SatelliteName.Equals(pass.Name));
+
+            var policyScript = await CreateSatopsScript(pass, station, tle);
+
+            if (policyScript == null)
+            {
                 Log.Error($"{pass.Name} policy script could not create");
+
+                return false;
             }
+
+            var cronPolicyModel = new AddCronPolicyModel
+            {
+                Name = policyScript.Name,
+                CronFormat = string.Empty,
+                ForOnce = true,
+                StartAt = pass.AOS.AddSeconds(-station.SetupTime),
+                EndAt = pass.LOS,
+                PolicyScriptId = policyScript.Id
+            };
+
+            var addCronPolicyResponse = await _ruleapiClient.AddCronPolicy(cronPolicyModel);
+
+            if (addCronPolicyResponse == null)
+            {
+                _mqtt.PublishMessageAsync("Satops/Jobs", $"{pass.Name} cron job could not created");
+
+                Log.Error($"{pass.Name} cron job could not create");
+
+                return false;
+            }
+
+            var isStarted = await _ruleapiClient.StartCronPolicy(addCronPolicyResponse.Id);
+
+            if (!isStarted)
+            {
+                Log.Error($"{pass.Name} cron job could not start");
+
+                return false;
+            }
+
+            _mqtt.PublishMessageAsync("Satops/Jobs", $"{pass.Name} job created");
+
+            Log.Information($"{pass.Name} cron job created");
 
             return true;
         }

@@ -70,7 +70,7 @@ namespace SatopsApplication.HttpClients.Clients
         {
             var startModel = new CronJobStatusModel { Id = id, Status = status };
 
-            var response = await _client.PutAsJsonAsync($"{_settings.StartCronPolicyScriptUrl}", startModel);
+            var response = await _client.PutAsJsonAsync($"{_settings.StartCronPolicyScriptUrl}/{id},{status}", startModel);
 
             return JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
         }
