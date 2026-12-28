@@ -15,6 +15,6 @@ namespace YarganCore.Repositories
 
         public async Task<IEnumerable<GroundStations>> GetAllStations() => await _dbContext.Set<GroundStations>().Where(x => !x.IsDeleted).ToListAsync();
 
-        public async Task<GroundStations> GetStationById(Guid id) => await _dbContext.Set<GroundStations>().Where(x => x.Id == id).FirstOrDefaultAsync();
+        public async Task<GroundStations> GetStationById(Guid id) => await _dbContext.Set<GroundStations>().AsNoTracking().Where(x => x.Id == id).FirstOrDefaultAsync();
     }
 }
