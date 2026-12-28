@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SatopsApplication.Exceptions;
 using SatopsApplication.Models;
 using SatopsApplication.Responses;
 using SatopsApplication.Services.Base;
@@ -52,9 +53,16 @@ namespace SatopsAPI.Controllers
         [HttpPut("autostartorstop")]
         public async Task<ActionResult> AutoStartOrStop(bool status)
         {
-            var response = await _service.AutoStartOrStop(status);
+            try
+            {
+                var response = await _service.AutoStartOrStop(status);
 
-            return response == false ? BadRequest(response) : Ok(response);
+                return response == false ? BadRequest(response) : Ok(response);
+            }
+            catch (DefaultScriptNotFoundException ex)
+            {
+                return UnprocessableEntity(ex.Message);
+            }
         }
 
         [HttpPost("addpassesfromtle")]
