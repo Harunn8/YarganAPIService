@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EventBusBrokers.Services.Base;
+using SatopsApplication.Exceptions;
 using SatopsApplication.Models;
 using SatopsApplication.Responses;
 using SatopsApplication.Services.Base;
@@ -18,6 +19,8 @@ namespace SatopsApplication.Services
 {
     public class SatellitePassService : ISatellitePassService
     {
+        private static readonly Guid DefaultScriptId = Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f");
+
         private readonly SatellitePassesRepository _repository;
         private readonly IMqttConnection _mqtt;
         private readonly IMapper _mapper;
@@ -213,7 +216,7 @@ namespace SatopsApplication.Services
 
         private async Task<PolicyScriptResponse> CreateSatopsScript(SatellitePasses pass, GroundStationResponse groundStation, TleData tle)
         {
-            if (pass.PolicyScriptId == Guid.Empty) pass.PolicyScriptId = Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f");
+            if (pass.PolicyScriptId == Guid.Empty) pass.PolicyScriptId = DefaultScriptId;
 
             var policyScript = await _ruleapiClient.GetPolicyScript(pass.PolicyScriptId);
 
@@ -228,7 +231,9 @@ namespace SatopsApplication.Services
             var requstBody = JsonConvert.ToString(JsonConvert.SerializeObject(requestTemplate));
 
             // Herhangi bir script seçimi yoksa default script atanır.
-            if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f"));
+            if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(DefaultScriptId);
+
+            if (policyScript == null) throw new DefaultScriptNotFoundException(DefaultScriptId);
 
             // PTM üretilemezse GetPTMFile exception fırlatır, RuleEngine hatayı yazar ve script'in devamı çalışmaz.
             var defaultScript = @$"SendMqttMessage(""Satops/Jobs"",""Pass Started"");

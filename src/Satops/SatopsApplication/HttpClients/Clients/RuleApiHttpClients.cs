@@ -36,6 +36,8 @@ namespace SatopsApplication.HttpClients.Clients
         {
             var response = await _client.PostAsJsonAsync(_settings.AddPolicyScriptUrl, addModel);
 
+            if (response?.StatusCode != System.Net.HttpStatusCode.OK) return null;
+
             var policyScriptResponse = JsonConvert.DeserializeObject<PolicyScriptResponse>(await response.Content.ReadAsStringAsync());
 
             return policyScriptResponse;
@@ -63,6 +65,11 @@ namespace SatopsApplication.HttpClients.Clients
         {
             var response = await _client.GetAsync($"{_settings.GetPolicyScriptUrl}/{id}?=");
 
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+
+            // Diğer hatalar script'in olmadığı anlamına gelmez, durum koduyla bildirilir.
+            response.EnsureSuccessStatusCode();
+
             return JsonConvert.DeserializeObject<PolicyScriptResponse>(await response.Content.ReadAsStringAsync());
         }
 
@@ -71,6 +78,8 @@ namespace SatopsApplication.HttpClients.Clients
             var startModel = new CronJobStatusModel { Id = id, Status = status };
 
             var response = await _client.PutAsJsonAsync($"{_settings.StartCronPolicyScriptUrl}/{id},{status}", startModel);
+
+            if (response?.StatusCode != System.Net.HttpStatusCode.OK) return false;
 
             return JsonConvert.DeserializeObject<bool>(await response.Content.ReadAsStringAsync());
         }
