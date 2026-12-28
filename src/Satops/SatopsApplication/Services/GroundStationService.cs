@@ -37,7 +37,7 @@ namespace SatopsApplication.Services
 
             await _repository.UpdateAsync(_mapper.Map<GroundStations>(updateModel));
 
-            return _mapper.Map<GroundStationResponse>(updateModel);
+            return await GetStationById(updateModel.Id);
         }
 
         public async Task<bool> DeleteGroundStation(Guid id) => await _repository.Delete(id);
