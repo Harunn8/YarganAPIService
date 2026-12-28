@@ -13,8 +13,8 @@ namespace YarganCore.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GroundStations>> GetAllStations() => await _dbContext.Set<GroundStations>().Where(x => !x.IsDeleted).Include(x => x.TleDatas).ToListAsync();
+        public async Task<IEnumerable<GroundStations>> GetAllStations() => await _dbContext.Set<GroundStations>().Where(x => !x.IsDeleted).ToListAsync();
 
-        public async Task<GroundStations> GetStationById(Guid id) => await _dbContext.Set<GroundStations>().Where(x => x.Id == id).Include(x => x.TleDatas).FirstOrDefaultAsync();
+        public async Task<GroundStations> GetStationById(Guid id) => await _dbContext.Set<GroundStations>().Where(x => x.Id == id).FirstOrDefaultAsync();
     }
 }
