@@ -224,7 +224,8 @@ namespace SatopsApplication.Services
                 Tle = tle
             };
 
-            var requstBody = JsonConvert.SerializeObject(requestTemplate);
+            // Script C# olarak derlendiği için JSON, tırnakları kaçırılmış bir string olarak gömülür.
+            var requstBody = JsonConvert.ToString(JsonConvert.SerializeObject(requestTemplate));
 
             // Herhangi bir script seçimi yoksa default script atanır.
             if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f"));
