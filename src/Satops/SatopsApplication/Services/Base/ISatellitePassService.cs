@@ -9,10 +9,12 @@ namespace SatopsApplication.Services.Base
         Task<List<SatellitePassResponse>> GetAllPasses();
         Task<SatellitePassResponse> AddPass(AddSatelliteModel addModel);
         Task<List<SatellitePassResponse>> AddPasses(List<AddSatelliteModel> addModel);
-        public Task<List<SatellitePassResponse>> AddPassesFromTle(List<AddPassesScheduleModel> addPassesFromTleModel);
+        Task<List<SatellitePassResponse>> AddPassesFromTle(List<AddPassesScheduleModel> addPassesFromTleModel);
         Task<SatellitePassResponse> UpdatePass(UpdateSatelliteModel updateModel);
         Task<bool> DeletePassbyId(Guid id);
         Task<bool> DeleteAllPasses();
         Task<bool> AutoStartOrStop(bool status);
+        Task<IEnumerable<SatellitePassResponseFromTle>> GetSchedules(Guid stationId);
+        Task<List<MultiStationSchedulesResponse>> GetSchedulesByGroundStations(List<Guid> stationId);
     }
 }

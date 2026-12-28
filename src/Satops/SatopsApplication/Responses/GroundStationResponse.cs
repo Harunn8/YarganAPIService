@@ -1,4 +1,4 @@
-﻿using SatopsApplication.Models;
+﻿using YarganCore.Entities;
 
 namespace SatopsApplication.Responses
 {
@@ -9,7 +9,9 @@ namespace SatopsApplication.Responses
         public double Latitude { get; set; }
         public double Longitude { get; set; }
         public double Altitude { get; set; }
-        public List<TleFormat> TleDatas { get; set; }
+        public DateTime StartAt { get; set; }
+        public DateTime EndAt { get; set; }
+        public List<TleData> TleDatas { get; set; }
         public int MinElevation { get; set; }
         public int SetupTime { get; set; }
         public DateTime UpdateDate { get; set; }

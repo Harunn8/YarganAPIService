@@ -18,6 +18,7 @@ namespace YarganCore.Entities
         public PassStatus Status { get; set; }
         public Guid PolicyScriptId {  get; set; }
         public bool IsImportent { get; set; }
+        public Guid GroundStationId {  get; set; }
     }
 
     public enum PassStatus

@@ -21,6 +21,10 @@ namespace SatopsApplication.Mapper
             CreateMap<AutoTleInformations, AutoTleAddResponse>().ReverseMap();
             CreateMap<AutoTleInformations, UpdateAutoTleModel>();
             CreateMap<AutoTleInformations, AutoTleGeneralResponse>().ReverseMap();
+
+            CreateMap<GroundStations, AddGroundModel>().ReverseMap();
+            CreateMap<GroundStations, UpdateGroundStationModel>().ReverseMap();
+            CreateMap<GroundStations, GroundStationResponse>().ReverseMap();
         }
     }
 }

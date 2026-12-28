@@ -9,6 +9,10 @@ using Serilog;
 using RuleApplication.Models;
 using RuleApplication.Responses;
 using SatopsApplication.HttpClients.Clients.Base;
+using SGPdotNET.CoordinateSystem;
+using SGPdotNET.Util;
+using SGPdotNET.Observation;
+using Newtonsoft.Json;
 
 namespace SatopsApplication.Services
 {
@@ -19,14 +23,15 @@ namespace SatopsApplication.Services
         private readonly IMapper _mapper;
         //private readonly ITleService _tleService;
         private readonly IRuleApiHttpClients _ruleapiClient;
+        private readonly IGroundStationService _groundStationService;
 
-        public SatellitePassService(SatellitePassesRepository repository, IMqttConnection mqtt, IMapper mapper, /*ITleService tleService*/ IRuleApiHttpClients ruleApiClient)
+        public SatellitePassService(SatellitePassesRepository repository, IMqttConnection mqtt, IMapper mapper, IRuleApiHttpClients ruleApiClient, IGroundStationService groundStationService)
         {
             _repository = repository;
             _mqtt = mqtt;
             _mapper = mapper;
-            //_tleService = tleService;
             _ruleapiClient = ruleApiClient;
+            _groundStationService = groundStationService;
 
             Log.Logger = new LoggerConfiguration()
                 .WriteTo.Console()
@@ -114,7 +119,13 @@ namespace SatopsApplication.Services
 
             foreach(var pass in willBeTrackPasses)
             {
-                var policyScript = await CreateSatopsScript(pass);
+                var station = await _groundStationService.GetStationById(pass.GroundStationId);
+
+                if (station is null) return false;
+
+                var tle = station.TleDatas.FirstOrDefault(x => x.SatelliteName.Equals(pass.Name));
+
+                var policyScript = await CreateSatopsScript(pass, station, tle);
 
                 if(policyScript != null)
                 {
@@ -123,7 +134,7 @@ namespace SatopsApplication.Services
                         Name = policyScript.Name,
                         CronFormat = string.Empty,
                         ForOnce = true,
-                        //StartAt = pass.AOS.AddSeconds(-tleConfiguration.SetupInterval),
+                        StartAt = pass.AOS.AddSeconds(station.SetupTime),
                         EndAt = pass.LOS,
                         PolicyScriptId = policyScript.Id
                     };
@@ -174,19 +185,28 @@ namespace SatopsApplication.Services
             return response == true ? true : false;
         }
 
-        private async Task<PolicyScriptResponse> CreateSatopsScript(SatellitePasses pass)
+        private async Task<PolicyScriptResponse> CreateSatopsScript(SatellitePasses pass, GroundStationResponse groundStation, TleData tle)
         {
             if (pass.PolicyScriptId == Guid.Empty) pass.PolicyScriptId = Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f");
 
             var policyScript = await _ruleapiClient.GetPolicyScript(pass.PolicyScriptId);
 
+            var requestTemplate = new
+            {
+                SatellitePasses = pass,
+                GroundStation = groundStation,
+                Tle = tle
+            };
+
+            var requstBody = JsonConvert.SerializeObject(requestTemplate);
+
             // Herhangi bir script seçimi yoksa default script atanır.
             if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f"));
 
             var defaultScript = @$"SendMqttMessage(""Satops/Jobs"",""Pass Started"");
-                                    WriteLogToConsole($""{pass.Name} go to start position."");
-                                    var snrStauts = GetData(""{Convert.ToString(Guid.NewGuid())}"");
-                                    if(snrStatus == null) WriteLogToConsole($""{pass.Name} SNR not found. Tracking stopped"");";
+                                    var requestBody = {requstBody}; 
+                                    var ptmResponse = GetPTMData(requestBody);
+                                    if(ptmResponse.Contains(""Error"")) Console.WriteLine(""PTM file contains error. Tracking will be stop."");" ;
 
             var script = defaultScript + policyScript.Script;
 
@@ -236,6 +256,82 @@ namespace SatopsApplication.Services
             var response = await _repository.UpdateAsync(entity);
 
             return _mapper.Map<SatellitePassResponse>(response);
+        }
+
+        public async Task<IEnumerable<SatellitePassResponseFromTle>> GetSchedules(Guid stationId)
+        {
+            // Station ve tle verileri çekilir. Burada hepsi de alınabilir ya da ilgili station'da
+
+            var groundStation = await _groundStationService.GetStationById(stationId);
+
+            if(groundStation is null) return new List<SatellitePassResponseFromTle>();
+
+            // Station ve TLE verileri ile ilgili geçişler bulunur.
+
+            var schedules = await GetSchedulesFromGroundStationAndTLE(groundStation);
+
+            if (!schedules.Any() || schedules is null) return new List<SatellitePassResponseFromTle>();
+
+            return schedules;
+        }
+
+        private async Task<IEnumerable<SatellitePassResponseFromTle>> GetSchedulesFromGroundStationAndTLE(GroundStationResponse groundStation)
+        {
+            var passes = new List<SatellitePassResponseFromTle>();
+
+            var locations = new GeodeticCoordinate(Angle.FromDegrees(groundStation.Latitude), Angle.FromDegrees(groundStation.Longitude), groundStation.Altitude / 1000.0);
+
+            var station = new GroundStation(locations);
+
+            var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+
+            var startUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(groundStation.StartAt, DateTimeKind.Unspecified), turkeyTimeZone);
+
+            var endUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(groundStation.EndAt, DateTimeKind.Unspecified), turkeyTimeZone);
+
+            foreach(var tle in groundStation.TleDatas)
+            {
+                var satellite = new Satellite(tle.SatelliteName, tle.Line1, tle.Line2);
+
+                var observation = station.Observe(satellite, startUtc, endUtc, TimeSpan.FromSeconds(2), Angle.FromDegrees(groundStation.MinElevation),
+                    clipToStartTime: true, clipToEndTime: true, resolution: 5);
+
+                if (observation.Count is 0) continue;
+
+                foreach(var schedule in observation)
+                {
+                    var passResponse = new SatellitePassResponseFromTle
+                    {
+                        Name = schedule.Satellite.Name,
+                        AOS = TimeZoneInfo.ConvertTimeFromUtc(schedule.Start, turkeyTimeZone),
+                        LOS = TimeZoneInfo.ConvertTimeFromUtc(schedule.End, turkeyTimeZone),
+                        Duration = Convert.ToString((schedule.End - schedule.Start).TotalMinutes),
+                        MaximumElevation = Math.Round(schedule.MaxElevation.Degrees, 4)
+                    };
+
+                    passes.Add(passResponse);
+                }
+            }
+
+            return  passes.OrderBy(x => x.AOS).ToList();
+        }
+
+        public async Task<List<MultiStationSchedulesResponse>> GetSchedulesByGroundStations(List<Guid> stationId)
+        {
+            var result = new List<MultiStationSchedulesResponse>();
+
+            foreach (var station in stationId)
+            {
+                var response = await GetSchedules(station);
+
+                result.Add(new MultiStationSchedulesResponse
+                {
+                    StationId = station,
+                    Passes = response
+                });
+            }
+
+            return result;
         }
     }
 }

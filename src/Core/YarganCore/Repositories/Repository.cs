@@ -41,6 +41,8 @@ namespace YarganCore.Repositories
 
             var response = _dbContext.Set<T>().Remove(entity);
 
+            await _dbContext.SaveChangesAsync();
+
             return response.State == Microsoft.EntityFrameworkCore.EntityState.Deleted ? true : false;
         }
 

@@ -2,6 +2,7 @@
 using SatopsApplication.Models;
 using SatopsApplication.Responses;
 using SatopsApplication.Services.Base;
+using System.Diagnostics;
 
 namespace SatopsAPI.Controllers
 {
@@ -62,6 +63,40 @@ namespace SatopsAPI.Controllers
             var response = await _service.AddPassesFromTle(satellitePassResponseFromTles);
 
             return response.Count == 0 ? NotFound("Passes not found") : Ok(response);
+        }
+
+        [HttpGet("getschedulesbystation")]
+        public async Task<ActionResult> GetSchedulesByStationId([FromQuery]Guid stationId)
+        {
+            Stopwatch st = new();
+
+            st.Start();
+
+            var response = await _service.GetSchedules(stationId);
+
+            st.Stop();
+
+            Console.WriteLine($"Single station calcute passes time : {st.Elapsed}");
+            
+            return !response.Any() ? NotFound("Passes not found") : Ok(response);
+
+            
+        }
+
+        [HttpPost("getschedulesbystations")]
+        public async Task<ActionResult> GetSchedulesByStationIds([FromBody]List<Guid> stationIds)
+        {
+            Stopwatch st = new();
+
+            st.Start();
+
+            var response = await _service.GetSchedulesByGroundStations(stationIds);
+
+            st.Stop();
+
+            Console.WriteLine($"Multiple station calcute passes time : {st.Elapsed}");
+
+            return !response.Any() ? NotFound("Passes not found") : Ok(response);
         }
     }
 }

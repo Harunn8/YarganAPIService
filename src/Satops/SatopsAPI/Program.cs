@@ -74,6 +74,10 @@ builder.Services.AddScoped<IAutoTleHttpClients, AutoTleUpdateClients>();
 
 builder.Services.AddScoped<ISatellitePassService, SatellitePassService>();
 
+builder.Services.AddScoped<GroundStationRepository>();
+
+builder.Services.AddScoped<IGroundStationService, GroundStationService>();
+
 //builder.Services.AddScoped<AutoTleRepository>();
 
 //builder.Services.AddScoped<IAutoTleService, AutoTleService>();

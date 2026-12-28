@@ -1,4 +1,5 @@
-﻿using YarganCore.AppDbContext;
+﻿using Microsoft.EntityFrameworkCore;
+using YarganCore.AppDbContext;
 using YarganCore.Entities;
 
 namespace YarganCore.Repositories
@@ -19,6 +20,13 @@ namespace YarganCore.Repositories
             await _dbContext.SaveChangesAsync();
 
             return passes;
+        }
+
+        public async Task<IEnumerable<SatellitePasses>> GetPassesByStationId(Guid stationId)
+        {
+            var response = await _dbContext.Set<SatellitePasses>().Where(x => x.GroundStationId == stationId).ToListAsync();
+
+            return response;
         }
     }
 }

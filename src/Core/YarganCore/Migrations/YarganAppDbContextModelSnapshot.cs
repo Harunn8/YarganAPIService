@@ -258,6 +258,24 @@ namespace YarganCore.Migrations
                     b.Property<DateTime>("UpdateDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.ComplexCollection(typeof(List<Dictionary<string, object>>), "TleDatas", "YarganCore.Entities.GroundStations.TleDatas#TleData", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Line1")
+                                .IsRequired();
+
+                            b1.Property<string>("Line2")
+                                .IsRequired();
+
+                            b1.Property<string>("SatelliteName")
+                                .IsRequired();
+
+                            b1
+                                .ToJson("TleDatas")
+                                .HasColumnType("jsonb");
+                        });
+
                     b.HasKey("Id");
 
                     b.ToTable("GroundStations");
@@ -433,43 +451,6 @@ namespace YarganCore.Migrations
                     b.ToTable("Scripts");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.TleData", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("GroundStationId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("GroundStationsId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Line1")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Line2")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("SatelliteName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GroundStationsId");
-
-                    b.ToTable("TleData");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Users", b =>
                 {
                     b.Property<Guid>("Id")
@@ -560,21 +541,9 @@ namespace YarganCore.Migrations
                     b.Navigation("Pag");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.TleData", b =>
-                {
-                    b.HasOne("YarganCore.Entities.GroundStations", null)
-                        .WithMany("TleDatas")
-                        .HasForeignKey("GroundStationsId");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.Navigation("DataInUses");
-                });
-
-            modelBuilder.Entity("YarganCore.Entities.GroundStations", b =>
-                {
-                    b.Navigation("TleDatas");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Pags", b =>
