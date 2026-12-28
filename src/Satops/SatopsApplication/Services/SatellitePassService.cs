@@ -230,10 +230,10 @@ namespace SatopsApplication.Services
             // Herhangi bir script seçimi yoksa default script atanır.
             if (policyScript == null) policyScript = await _ruleapiClient.GetPolicyScript(Guid.Parse("01a07bfc-71f0-782a-a22f-e6f1d864249f"));
 
+            // PTM üretilemezse GetPTMFile exception fırlatır, RuleEngine hatayı yazar ve script'in devamı çalışmaz.
             var defaultScript = @$"SendMqttMessage(""Satops/Jobs"",""Pass Started"");
                                     var requestBody = {requstBody}; 
-                                    var ptmResponse = GetPTMData(requestBody);
-                                    if(ptmResponse.Contains(""Error"")) Console.WriteLine(""PTM file contains error. Tracking will be stop."");" ;
+                                    var ptmResponse = GetPTMFile(requestBody);" ;
 
             var script = defaultScript + policyScript.Script;
 
