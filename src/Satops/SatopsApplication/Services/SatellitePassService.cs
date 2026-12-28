@@ -318,25 +318,26 @@ namespace SatopsApplication.Services
 
             foreach(var tle in groundStation.TleDatas)
             {
-                var satellite = new Satellite(tle.SatelliteName, tle.Line1, tle.Line2);
-
-                var observation = station.Observe(satellite, startUtc, endUtc, TimeSpan.FromSeconds(2), Angle.FromDegrees(groundStation.MinElevation),
-                    clipToStartTime: true, clipToEndTime: true, resolution: 5);
-
-                if (observation.Count is 0) continue;
-
-                foreach(var schedule in observation)
+                try
                 {
-                    var passResponse = new SatellitePassResponseFromTle
+                    var satellite = new Satellite(tle.SatelliteName, tle.Line1, tle.Line2);
+
+                    var observation = station.Observe(satellite, startUtc, endUtc, TimeSpan.FromSeconds(2), Angle.FromDegrees(groundStation.MinElevation),
+                        clipToStartTime: true, clipToEndTime: true, resolution: 5);
+
+                    passes.AddRange(observation.Select(schedule => new SatellitePassResponseFromTle
                     {
                         Name = schedule.Satellite.Name,
                         AOS = TimeZoneInfo.ConvertTimeFromUtc(schedule.Start, turkeyTimeZone),
                         LOS = TimeZoneInfo.ConvertTimeFromUtc(schedule.End, turkeyTimeZone),
                         Duration = Convert.ToString((schedule.End - schedule.Start).TotalMinutes),
                         MaximumElevation = Math.Round(schedule.MaxElevation.Degrees, 4)
-                    };
-
-                    passes.Add(passResponse);
+                    }));
+                }
+                catch (Exception ex)
+                {
+                    // TLE'si okunamayan ya da hesaplanamayan uydu atlanır, istasyonun diğer uyduları etkilenmez.
+                    Log.Error(ex, "{SatelliteName} skipped for station {StationName}. Passes could not be calculated", tle.SatelliteName, groundStation.Name);
                 }
             }
 
