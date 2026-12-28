@@ -11,6 +11,7 @@ namespace EventBusBrokers.Services
         private readonly MqttSettings _settings;
         private readonly IMqttClient _client;
         private readonly MqttClientOptions _options;
+        private readonly SemaphoreSlim _connectLock = new SemaphoreSlim(1, 1);
 
         public MqttConnection(IOptions<MqttSettings> settings, IMqttClient client)
         {
@@ -28,9 +29,29 @@ namespace EventBusBrokers.Services
 
         public async void ConnectAsync()
         {
-            if (_client.IsConnected) return;
+            // async void olduğu için burada yakalanmayan hata bütün servisi kapatır.
+            try
+            {
+                await EnsureConnectedAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"MQTT connection could not establish. Details : {ex.Message}");
+            }
+        }
 
-            await _client.ConnectAsync(_options);
+        private async Task EnsureConnectedAsync()
+        {
+            await _connectLock.WaitAsync();
+
+            try
+            {
+                if (!_client.IsConnected) await _client.ConnectAsync(_options);
+            }
+            finally
+            {
+                _connectLock.Release();
+            }
         }
 
         public void DisconnectAsync()
@@ -57,7 +78,17 @@ namespace EventBusBrokers.Services
             .WithQualityOfServiceLevel(qosLevel)
             .Build();
 
-            await _client.PublishAsync(message);
+            // Broker yeniden başladıysa göndermeden önce tekrar bağlanır.
+            try
+            {
+                await EnsureConnectedAsync();
+
+                await _client.PublishAsync(message);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"MQTT message could not send. Topic : {topic}. Details : {ex.Message}");
+            }
         }
     }
 }
