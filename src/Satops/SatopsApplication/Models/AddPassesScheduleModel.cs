@@ -13,5 +13,6 @@ namespace SatopsApplication.Models
         public PassStatus Status { get; set; }
         public DateTime UpdateDate { get; set; }
         public bool IsImportant { get; set; }
+        public Guid GroundStationId { get; set; }
     }
 }
