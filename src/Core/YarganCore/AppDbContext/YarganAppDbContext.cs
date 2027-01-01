@@ -18,8 +18,6 @@ namespace YarganCore.AppDbContext
                 builder.ToJson();
             });
 
-            modelBuilder.Entity<DataInUse>().HasOne<Devices>().WithMany(d => d.DataInUses).HasForeignKey(x => x.DeviceId);
-
             var entityTypes = Assembly.GetExecutingAssembly().GetTypes()
                 .Where(x => x.IsClass && !x.IsAbstract && x != typeof(TleData) && x.Namespace == "YarganCore.Entities");
 

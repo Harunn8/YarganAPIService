@@ -13,8 +13,8 @@ using YarganCore.AppDbContext;
 namespace YarganCore.Migrations
 {
     [DbContext(typeof(YarganAppDbContext))]
-    [Migration("20261216135819_DataInUseAndRolesTable")]
-    partial class DataInUseAndRolesTable
+    [Migration("20270101121421_GroundStationTable")]
+    partial class GroundStationTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -32,7 +32,7 @@ namespace YarganCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Content")
+                    b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -45,9 +45,6 @@ namespace YarganCore.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsAck")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
@@ -64,11 +61,9 @@ namespace YarganCore.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("SecondCondition")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("SecondThreshold")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("Severity")
@@ -158,41 +153,6 @@ namespace YarganCore.Migrations
                     b.ToTable("CronPolicies");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("DataType")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("DeviceId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("DevicesId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("EntityId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DevicesId");
-
-                    b.ToTable("DataInUses");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.Property<Guid>("Id")
@@ -230,6 +190,66 @@ namespace YarganCore.Migrations
                     b.HasIndex("PagId");
 
                     b.ToTable("Devices");
+                });
+
+            modelBuilder.Entity("YarganCore.Entities.GroundStations", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Altitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("EndAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("MinElevation")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SetupTime")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.ComplexCollection(typeof(List<Dictionary<string, object>>), "TleDatas", "YarganCore.Entities.GroundStations.TleDatas#TleData", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Line1")
+                                .IsRequired();
+
+                            b1.Property<string>("Line2")
+                                .IsRequired();
+
+                            b1.Property<string>("SatelliteName")
+                                .IsRequired();
+
+                            b1
+                                .ToJson("TleDatas")
+                                .HasColumnType("jsonb");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GroundStations");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.PagDevices", b =>
@@ -301,7 +321,7 @@ namespace YarganCore.Migrations
                     b.ToTable("Pags");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.Roles", b =>
+            modelBuilder.Entity("YarganCore.Entities.Role", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -323,7 +343,7 @@ namespace YarganCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Roles");
+                    b.ToTable("Role");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.SatellitePasses", b =>
@@ -337,6 +357,9 @@ namespace YarganCore.Migrations
 
                     b.Property<double>("Duration")
                         .HasColumnType("double precision");
+
+                    b.Property<Guid>("GroundStationId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -402,48 +425,6 @@ namespace YarganCore.Migrations
                     b.ToTable("Scripts");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.Tle", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<double>("Altitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<DateTime>("EndAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("MinElevation")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("SetupInterval")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("StartAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tle");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Users", b =>
                 {
                     b.Property<Guid>("Id")
@@ -495,13 +476,6 @@ namespace YarganCore.Migrations
                     b.Navigation("PolicyScript");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
-                {
-                    b.HasOne("YarganCore.Entities.Devices", null)
-                        .WithMany("DataInUses")
-                        .HasForeignKey("DevicesId");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.HasOne("YarganCore.Entities.Pags", "Pag")
@@ -530,44 +504,6 @@ namespace YarganCore.Migrations
                     b.Navigation("Device");
 
                     b.Navigation("Pag");
-                });
-
-            modelBuilder.Entity("YarganCore.Entities.Tle", b =>
-                {
-                    b.OwnsMany("YarganCore.Entities.TleData", "TleData", b1 =>
-                        {
-                            b1.Property<Guid>("TleId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<string>("Line1")
-                                .IsRequired();
-
-                            b1.Property<string>("Line2")
-                                .IsRequired();
-
-                            b1.Property<string>("SatelliteName")
-                                .IsRequired();
-
-                            b1.HasKey("TleId", "__synthesizedOrdinal");
-
-                            b1.ToTable("Tle");
-
-                            b1
-                                .ToJson("TleData")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("TleId");
-                        });
-
-                    b.Navigation("TleData");
-                });
-
-            modelBuilder.Entity("YarganCore.Entities.Devices", b =>
-                {
-                    b.Navigation("DataInUses");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Pags", b =>

@@ -27,23 +27,6 @@ namespace YarganCore.Migrations
                 {
                     table.PrimaryKey("PK_AutoTleInformations", x => x.Id);
                 });
-
-            migrationBuilder.CreateTable(
-                name: "DataInUses",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    DataId = table.Column<Guid>(type: "uuid", nullable: false),
-                    DataType = table.Column<string>(type: "text", nullable: false),
-                    EntityName = table.Column<string>(type: "text", nullable: false),
-                    EntityId = table.Column<Guid>(type: "uuid", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DataInUses", x => x.Id);
-                });
         }
 
         /// <inheritdoc />
@@ -51,9 +34,6 @@ namespace YarganCore.Migrations
         {
             migrationBuilder.DropTable(
                 name: "AutoTleInformations");
-
-            migrationBuilder.DropTable(
-                name: "DataInUses");
         }
     }
 }

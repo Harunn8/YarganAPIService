@@ -11,7 +11,6 @@ namespace YarganCore.Entities
         public string? VersionNote { get; set; }
         public Guid PagId { get; set; }
         public Pags Pag {  get; set; }
-        public ICollection<DataInUse> DataInUses { get; set; }
     }
 
     public enum CommunicationType

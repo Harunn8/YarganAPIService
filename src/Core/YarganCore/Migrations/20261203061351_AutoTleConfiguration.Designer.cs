@@ -158,37 +158,6 @@ namespace YarganCore.Migrations
                     b.ToTable("CronPolicies");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUses", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("DataId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("DataType")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("EntityId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("DataInUses");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.Property<Guid>("Id")
