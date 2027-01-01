@@ -150,38 +150,6 @@ namespace YarganCore.Migrations
                     b.ToTable("CronPolicies");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUse", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("DataType")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("DeviceId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("EntityId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DeviceId");
-
-                    b.ToTable("DataInUse");
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.Property<Guid>("Id")
@@ -505,15 +473,6 @@ namespace YarganCore.Migrations
                     b.Navigation("PolicyScript");
                 });
 
-            modelBuilder.Entity("YarganCore.Entities.DataInUse", b =>
-                {
-                    b.HasOne("YarganCore.Entities.Devices", null)
-                        .WithMany("DataInUses")
-                        .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("YarganCore.Entities.Devices", b =>
                 {
                     b.HasOne("YarganCore.Entities.Pags", "Pag")
@@ -542,11 +501,6 @@ namespace YarganCore.Migrations
                     b.Navigation("Device");
 
                     b.Navigation("Pag");
-                });
-
-            modelBuilder.Entity("YarganCore.Entities.Devices", b =>
-                {
-                    b.Navigation("DataInUses");
                 });
 
             modelBuilder.Entity("YarganCore.Entities.Pags", b =>
